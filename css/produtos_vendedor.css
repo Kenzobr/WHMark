@@ -289,3 +289,377 @@ body.modal-aberto {
 
     opacity: 0.9;
 }
+
+
+/* =========================
+   EXCLUIR PRODUTO
+   (aparece quando o item é aberto; sobrescreve o "button" do style.css)
+========================= */
+
+.btn-excluir-produto {
+    display: block;
+
+    width: 100%;
+    height: 40px;
+
+    margin-top: 14px;
+
+    border: 1px solid #d90429;
+    border-radius: 10px;
+
+    background-color: transparent;
+    color: #d90429;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: normal;
+}
+
+.btn-excluir-produto:hover {
+    background-color: #d90429;
+    color: #fff;
+}
+
+.btn-excluir-produto:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   EDITAR + EXCLUIR (lado a lado no produto aberto)
+========================= */
+
+.produto-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    margin-top: 14px;
+
+    white-space: normal;
+}
+
+.produto-acoes .btn-excluir-produto {
+    margin-top: 0;
+}
+
+.btn-editar-produto {
+    display: block;
+
+    width: 100%;
+    height: 40px;
+
+    margin: 0;
+
+    border: none;
+    border-radius: 10px;
+
+    background-color: var(--loja-destaque);
+    color: var(--loja-texto-destaque);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-editar-produto:hover {
+    background-color: var(--loja-destaque);
+    filter: brightness(0.9);
+}
+
+.dica-imagem {
+    display: block;
+
+    margin-top: 6px;
+
+    font-size: 12px;
+
+    opacity: 0.7;
+}
+
+.dica-imagem[hidden] {
+    display: none;
+}
+
+
+/* =========================================================
+   LOJA DE SERVIÇOS: HORÁRIO DE ATENDIMENTO
+========================================================= */
+
+/* O cartão fica em cima da lista */
+.produtos-container {
+    flex-direction: column;
+    gap: 18px;
+}
+
+.horarios-card {
+    width: 100%;
+    max-width: var(--largura-max);
+
+    padding: 18px;
+
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 16px;
+
+    background-color: rgba(128, 128, 128, 0.08);
+}
+
+.horarios-card[hidden] {
+    display: none;
+}
+
+/* Ainda sem horário: chama atenção na cor da loja */
+.horarios-card.sem-horario {
+    border: 2px dashed var(--loja-destaque);
+}
+
+.horarios-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.horarios-topo h2 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.horarios-topo p {
+    margin-top: 2px;
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+.btn-horarios {
+    flex-shrink: 0;
+
+    width: auto;
+    height: 38px;
+    margin: 0;
+    padding: 0 18px;
+
+    border-radius: 999px;
+
+    background-color: var(--loja-destaque);
+    color: var(--loja-texto-destaque);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-horarios:hover {
+    background-color: var(--loja-destaque);
+    filter: brightness(0.9);
+}
+
+.horarios-resumo {
+    list-style: none;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 6px 18px;
+
+    margin-top: 14px;
+}
+
+.horarios-resumo:empty {
+    display: none;
+}
+
+.horarios-resumo li {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.horarios-resumo li strong {
+    width: 34px;
+    flex-shrink: 0;
+}
+
+.horarios-resumo li.fechado {
+    opacity: 0.45;
+}
+
+
+/* ----- modal ----- */
+
+.horarios-dica {
+    margin: -8px 0 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.75;
+}
+
+.lista-dias {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.dia-linha {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    gap: 8px 12px;
+
+    padding: 12px;
+
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 12px;
+
+    background-color: rgba(128, 128, 128, 0.06);
+}
+
+.dia-linha.ativo {
+    border-color: var(--loja-destaque);
+    background-color: rgba(128, 128, 128, 0.1);
+}
+
+.dia-nome,
+.pausa-rotulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dia-nome input,
+.pausa-rotulo input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--loja-destaque);
+    cursor: pointer;
+}
+
+.pausa-rotulo {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dia-fechado {
+    font-size: 13px;
+    opacity: 0.5;
+}
+
+.dia-horas,
+.pausa-horas {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.dia-linha input[type="time"] {
+    width: 100%;
+    max-width: 110px;
+    height: 38px;
+    padding: 0 8px;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    background-color: #fff;
+    color: #111;
+
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.dia-pausa {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+/* Dia desmarcado: só "Fechado" */
+.dia-linha:not(.ativo) .dia-horas,
+.dia-linha:not(.ativo) .dia-pausa {
+    display: none;
+}
+
+.dia-linha.ativo .dia-fechado {
+    display: none;
+}
+
+/* Sem pausa: esconde os horários da pausa */
+.dia-linha:not(.com-pausa) .pausa-horas {
+    display: none;
+}
+
+.btn-copiar {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    margin: 0 0 12px;
+    padding: 8px 12px;
+
+    border: 1px dashed rgba(128, 128, 128, 0.6);
+    border-radius: 10px;
+
+    background-color: transparent;
+    color: inherit;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.btn-copiar:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+}
+
+.msg-horarios {
+    min-height: 18px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.msg-horarios.erro {
+    color: #d90429;
+}
+
+.msg-horarios.ok {
+    color: #2a9d55;
+}
+
+/* select simples da duração (o da categoria usa select2) */
+.select-simples {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    background-color: #fff;
+    color: #111;
+
+    font-family: inherit;
+    font-size: 15px;
+}
+
+#grupoDuracao[hidden] {
+    display: none;
+}
+
+@media (max-width: 420px) {
+
+    .dia-linha {
+        grid-template-columns: 1fr;
+    }
+
+    .dia-pausa {
+        grid-column: 1;
+    }
+
+}

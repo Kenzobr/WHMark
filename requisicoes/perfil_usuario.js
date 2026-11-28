@@ -179,6 +179,14 @@ function RENDER_PEDIDOS(PEDIDOS) {
 
         const STATUS = String(P.status || "pendente");
 
+        // Mesmo status que o vendedor vê em vendas_vendedor.html
+        const NOMES_STATUS = {
+            pendente: "Aguardando loja",
+            aceito: "Em preparo",
+            concluido: "Concluído",
+            cancelado: "Cancelado"
+        };
+
         LISTA.append(
             $("<article>").addClass("pedido-item").append(
                 $("<div>").addClass("pedido-info").append(
@@ -189,7 +197,7 @@ function RENDER_PEDIDOS(PEDIDOS) {
                     $("<strong>").text(FORMATAR_PRECO(P.total)),
                     $("<span>")
                         .addClass("status status-" + STATUS.toLowerCase().replace(/[^a-z]/g, ""))
-                        .text(STATUS.charAt(0).toUpperCase() + STATUS.slice(1))
+                        .text(NOMES_STATUS[STATUS] || (STATUS.charAt(0).toUpperCase() + STATUS.slice(1)))
                 )
             )
         );

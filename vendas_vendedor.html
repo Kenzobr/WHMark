@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WHMARK - Vendas</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/loja_tema.css">
+    <link rel="stylesheet" href="css/vendas_vendedor.css">
+
+    <!-- No head de propósito: aplica o tema da loja antes da página aparecer -->
+    <script src="requisicoes/loja_comum.js"></script>
+</head>
+
+<body>
+
+    <header class="loja-header">
+
+        <div>
+            <h1>Vendas</h1>
+            <span id="atualizadoEm">Pedidos da sua loja</span>
+        </div>
+
+        <button type="button" class="btn-add" id="btnAtualizar">Atualizar</button>
+
+    </header>
+
+    <main class="vendas-container">
+
+
+        <!-- ===================== RESUMO ===================== -->
+
+        <section class="resumo">
+
+            <button type="button" class="resumo-card destaque" data-filtro="pendente">
+                <span>Novos</span>
+                <strong id="r_pendente">0</strong>
+            </button>
+
+            <button type="button" class="resumo-card" data-filtro="aceito">
+                <span>Em preparo</span>
+                <strong id="r_aceito">0</strong>
+            </button>
+
+            <div class="resumo-card resumo-mes">
+                <span>Vendido no mês</span>
+                <strong id="r_mes_total">R$ 0,00</strong>
+                <small id="r_mes_qtd">0 pedidos concluídos</small>
+            </div>
+
+        </section>
+
+
+        <!-- ===================== FILTROS ===================== -->
+
+        <div class="filtros" role="tablist">
+            <button type="button" class="filtro ativo" data-filtro="">Todos</button>
+            <button type="button" class="filtro" data-filtro="pendente">Novos</button>
+            <button type="button" class="filtro" data-filtro="aceito">Em preparo</button>
+            <button type="button" class="filtro" data-filtro="concluido">Concluídos</button>
+            <button type="button" class="filtro" data-filtro="cancelado">Cancelados</button>
+        </div>
+
+
+        <!-- ===================== PEDIDOS ===================== -->
+
+        <div id="pedidos" class="pedidos-lista">
+            <p class="loja-status">Carregando pedidos...</p>
+        </div>
+
+    </main>
+
+    <div id="aviso" class="aviso"></div>
+
+
+    <!-- FOOTER -->
+    <div id="footer"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/api.js"></script>
+    <script src="requisicoes/vendas_vendedor.js"></script>
+    <script src="js/footer_vendedor.js"></script>
+
+</body>
+
+</html>

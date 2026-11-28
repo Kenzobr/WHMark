@@ -40,7 +40,7 @@ $idLoja = (int) $loja['id'];
 
 /* ===================== PRODUTOS ===================== */
 $sql = "SELECT p.id, p.id_categoria, p.nome, p.valor, p.descricao,
-               p.especificacao, p.imagem, c.nome AS categoria
+               p.especificacao, p.imagem, p.duracao, c.nome AS categoria
         FROM produtos p
         LEFT JOIN categorias_produtos c ON c.id = p.id_categoria
         WHERE p.id_loja = $idLoja

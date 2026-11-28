@@ -249,7 +249,11 @@
     color: #a86200;
 }
 
-.status-aceito,
+.status-aceito {
+    background-color: #e4efff;
+    color: #1d4fa3;
+}
+
 .status-concluido,
 .status-entregue,
 .status-pago {

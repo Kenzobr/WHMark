@@ -103,6 +103,21 @@ function LIMPAR_TEMA() {
 
 })();
 
+/* 90 -> "1h30", 60 -> "1h", 45 -> "45 min" */
+function FORMATAR_DURACAO(MINUTOS) {
+
+    const M = Number(MINUTOS) || 0;
+
+    if (M < 60) {
+        return M + " min";
+    }
+
+    const HORAS = Math.floor(M / 60);
+    const RESTO = M % 60;
+
+    return HORAS + "h" + (RESTO ? String(RESTO).padStart(2, "0") : "");
+}
+
 function FORMATAR_PRECO(VALOR) {
 
     return Number(VALOR).toLocaleString("pt-BR", {
@@ -192,7 +207,10 @@ function CARREGAR_PRODUTOS(USUARIO, AO_CARREGAR, AO_ERRO) {
 
 /* ===================== LISTA DE PRODUTOS ===================== */
 
-function RENDER_PRODUTOS(CONTAINER, LISTA, COM_LINK_ADD) {
+/* AO_EXCLUIR / AO_EDITAR (opcionais): função(PRODUTO, BOTAO).
+   Se vierem, aparecem os botões "Editar" e "Excluir" quando o item
+   é aberto (só na tela de gerenciar produtos). */
+function RENDER_PRODUTOS(CONTAINER, LISTA, COM_LINK_ADD, AO_EXCLUIR, AO_EDITAR) {
 
     CONTAINER.empty();
 
@@ -244,6 +262,47 @@ function RENDER_PRODUTOS(CONTAINER, LISTA, COM_LINK_ADD) {
 
         }
 
+        const ACOES = $("<div>").addClass("produto-acoes");
+
+        if (typeof AO_EDITAR === "function") {
+
+            ACOES.append(
+                $("<button>")
+                    .attr("type", "button")
+                    .addClass("btn-editar-produto")
+                    .text("Editar")
+                    .on("click", function (EVENTO) {
+
+                        // Não fecha o item ao clicar no botão
+                        EVENTO.stopPropagation();
+
+                        AO_EDITAR(P, $(this));
+                    })
+            );
+
+        }
+
+        if (typeof AO_EXCLUIR === "function") {
+
+            ACOES.append(
+                $("<button>")
+                    .attr("type", "button")
+                    .addClass("btn-excluir-produto")
+                    .text("Excluir")
+                    .on("click", function (EVENTO) {
+
+                        EVENTO.stopPropagation();
+
+                        AO_EXCLUIR(P, $(this));
+                    })
+            );
+
+        }
+
+        if (ACOES.children().length) {
+            DETALHE.append(ACOES);
+        }
+
         const IMAGEM = P.imagem
             ? $("<img>")
                 .addClass("produto-img")
@@ -255,7 +314,10 @@ function RENDER_PRODUTOS(CONTAINER, LISTA, COM_LINK_ADD) {
                 IMAGEM,
                 $("<div>").addClass("produto-meta").append(
                     $("<strong>").text(P.nome),
-                    $("<small>").text(P.categoria || "Sem categoria")
+                    $("<small>").text(
+                        (P.categoria || "Sem categoria") +
+                        (P.duracao ? " · " + FORMATAR_DURACAO(P.duracao) : "")
+                    )
                 ),
                 $("<span>")
                     .addClass("produto-preco")

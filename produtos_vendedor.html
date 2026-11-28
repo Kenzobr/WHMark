@@ -20,13 +20,31 @@
 
     <header class="loja-header">
 
-        <h1>Produtos/Serviços</h1>
+        <h1 id="tituloPagina">Produtos/Serviços</h1>
 
         <button type="button" class="btn-add" id="btnAdicionar">+ Adicionar</button>
 
     </header>
 
     <main class="produtos-container">
+
+        <!-- Só para loja de SERVIÇOS: horário de atendimento da semana -->
+        <section class="horarios-card" id="cardHorarios" hidden>
+
+            <div class="horarios-topo">
+
+                <div>
+                    <h2>Horário de atendimento</h2>
+                    <p id="horariosAviso">Os dias e horários em que você atende.</p>
+                </div>
+
+                <button type="button" class="btn-horarios" id="btnEditarHorarios">Editar</button>
+
+            </div>
+
+            <ul class="horarios-resumo" id="horariosResumo"></ul>
+
+        </section>
 
         <div id="produtos" class="produtos-lista">
             <p class="loja-status">Carregando produtos...</p>
@@ -52,12 +70,19 @@
 
                 <input type="hidden" name="id_vendedor" id="id_vendedor">
 
+                <!-- Preenchido só no modo "Editar" -->
+                <input type="hidden" name="id_produto" id="id_produto" value="">
+
                 <div id="carregar"></div>
 
                 <div class="input-group">
                     <label for="imagem">Imagem</label>
+                    <!-- Obrigatória só ao criar (conferido no JS) -->
                     <input type="file" id="imagem" name="imagem"
-                        accept="image/png, image/jpeg, image/webp" required>
+                        accept="image/png, image/jpeg, image/webp">
+                    <small class="dica-imagem" id="dicaImagem" hidden>
+                        Escolha uma imagem só se quiser trocar a atual.
+                    </small>
                     <img id="imagemPreview" class="img-preview" alt="Prévia da imagem">
                 </div>
 
@@ -80,6 +105,25 @@
                         inputmode="decimal" placeholder="0,00" required>
                 </div>
 
+                <!-- Só para loja de SERVIÇOS -->
+                <div class="input-group" id="grupoDuracao" hidden>
+                    <label for="duracao">Duração do serviço</label>
+                    <select id="duracao" name="duracao" class="select-simples">
+                        <option value="15">15 minutos</option>
+                        <option value="30">30 minutos</option>
+                        <option value="45">45 minutos</option>
+                        <option value="60" selected>1 hora</option>
+                        <option value="90">1h30</option>
+                        <option value="120">2 horas</option>
+                        <option value="150">2h30</option>
+                        <option value="180">3 horas</option>
+                        <option value="240">4 horas</option>
+                        <option value="300">5 horas</option>
+                        <option value="360">6 horas</option>
+                        <option value="480">8 horas</option>
+                    </select>
+                </div>
+
                 <div class="input-group">
                     <label for="descricao">Descrição</label>
                     <textarea id="descricao" name="descricao" maxlength="500" rows="3"
@@ -92,7 +136,44 @@
                         placeholder="Ex: Tamanho M, 100% algodão, cor preta"></textarea>
                 </div>
 
-                <button type="submit">Salvar</button>
+                <button type="submit" id="btnSalvarProduto">Salvar</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODAL: HORÁRIO DE ATENDIMENTO (loja de serviços) -->
+    <div class="modal-overlay" id="modalHorarios">
+
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="tituloHorarios">
+
+            <div class="modal-top">
+
+                <h2 id="tituloHorarios">Horário de atendimento</h2>
+
+                <button type="button" class="modal-close" id="btnFecharHorarios" aria-label="Fechar">&times;</button>
+
+            </div>
+
+            <p class="horarios-dica">
+                Marque os dias em que você atende e o horário de cada um.
+                A pausa (ex.: almoço) é opcional.
+            </p>
+
+            <form id="form_horarios">
+
+                <div id="listaDias" class="lista-dias"></div>
+
+                <button type="button" class="btn-copiar" id="btnCopiarHorario">
+                    Copiar o horário do primeiro dia marcado para os outros
+                </button>
+
+                <div class="msg-horarios" id="msgHorarios"></div>
+
+                <button type="submit" id="btnSalvarHorarios">Salvar horários</button>
 
             </form>
 

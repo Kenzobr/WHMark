@@ -526,3 +526,38 @@ html.tema-loja .menu-item.active {
     }
 
 }
+
+
+/* =========================
+   BADGE DE PEDIDOS NOVOS (footer "Vendas")
+========================= */
+
+.menu-vendas {
+    position: relative;
+}
+
+#footer .vendas-badge {
+    display: none;
+
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 6px);
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    border-radius: 9px;
+
+    background-color: #d90429;
+    color: #fff;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+}
+
+#footer .vendas-badge.visivel {
+    display: block;
+}

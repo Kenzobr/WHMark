@@ -23,6 +23,7 @@ $nomeBruto    = trim($_POST['nome']           ?? '');
 $valorBruto   = str_replace(',', '.', trim($_POST['valor'] ?? ''));
 $descBruta    = trim($_POST['descricao']      ?? '');
 $especBruta   = trim($_POST['especificacao']  ?? '');
+$duracaoBruta = trim($_POST['duracao']        ?? '');   // minutos, só serviço
 
 /* ===================== VALIDAÇÕES ===================== */
 if ($idVendedor <= 0) {
@@ -60,7 +61,7 @@ if (!isset($_FILES['imagem']) || $_FILES['imagem']['error'] === UPLOAD_ERR_NO_FI
 }
 
 /* ===================== LOJA DO VENDEDOR ===================== */
-$sqlLoja = "SELECT id FROM lojas WHERE id_vendedor = $idVendedor LIMIT 1";
+$sqlLoja = "SELECT id, categoria FROM lojas WHERE id_vendedor = $idVendedor LIMIT 1";
 $resLoja = mysqli_query($conn, $sqlLoja);
 
 if (!$resLoja) {
@@ -73,6 +74,21 @@ if (mysqli_num_rows($resLoja) === 0) {
 
 $loja   = mysqli_fetch_assoc($resLoja);
 $idLoja = (int) $loja['id'];
+
+/* ===================== DURAÇÃO (SÓ LOJA DE SERVIÇOS) ===================== */
+// Em minutos. Loja de produtos grava NULL.
+$duracaoSql = 'NULL';
+
+if ($loja['categoria'] === 'servicos') {
+
+    $duracao = filter_var($duracaoBruta, FILTER_VALIDATE_INT);
+
+    if ($duracao === false || $duracao < 5 || $duracao > 720) {
+        resposta(400, 'erro', 'Informe a duração do serviço (de 5 minutos a 12 horas).');
+    }
+
+    $duracaoSql = (string) $duracao;
+}
 
 /* ===================== CATEGORIA EXISTE? ===================== */
 $sqlCategoria = "SELECT id FROM categorias_produtos WHERE id = $idCategoria LIMIT 1";
@@ -129,9 +145,9 @@ $imagem        = limpar($conn, $imagemCaminho);
 
 /* ===================== INSERT ===================== */
 $sql = "INSERT INTO produtos
-            (id_loja, id_categoria, nome, valor, descricao, especificacao, imagem)
+            (id_loja, id_categoria, nome, valor, descricao, especificacao, imagem, duracao)
         VALUES
-            ($idLoja, $idCategoria, '$nome', '$valorNumero', '$descricao', '$especificacao', '$imagem')";
+            ($idLoja, $idCategoria, '$nome', '$valorNumero', '$descricao', '$especificacao', '$imagem', $duracaoSql)";
 
 $resultado = mysqli_query($conn, $sql);
 
