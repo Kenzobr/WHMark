@@ -4,7 +4,7 @@ function POST_LOGIN() {
     const CARREGAR = $("#carregar");
 
     $.ajax({
-        url: API("api/login.php"),
+        url: API("api/comum/login.php"),
         type: "POST",
         data: FORM.serialize(),
         dataType: "json",

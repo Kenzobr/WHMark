@@ -3,10 +3,10 @@
    Depende de: requisicoes/api.js, requisicoes/loja_cliente.js
 
    O carrinho fica no BANCO (tabela carrinho):
-   - api/carrinho_listar.php   (com id_loja: só os itens desta loja)
-   - api/carrinho_alterar.php  (− / + / digitar / ×)
-   - api/carrinho_limpar.php   ("Esvaziar carrinho")
-   - api/criar_pedido.php      (vira pedido e sai do carrinho)
+   - api/cliente/carrinho/carrinho_listar.php   (com id_loja: só os itens desta loja)
+   - api/cliente/carrinho/carrinho_alterar.php  (− / + / digitar / ×)
+   - api/cliente/carrinho/carrinho_limpar.php   ("Esvaziar carrinho")
+   - api/cliente/pedidos/criar_pedido.php      (vira pedido e sai do carrinho)
 ========================================================= */
 
 let ITENS_CARRINHO = [];

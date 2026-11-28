@@ -116,7 +116,7 @@ function FORMATAR_PRECO(VALOR) {
 function CARREGAR_LOJA(USUARIO, AO_CARREGAR, AO_ERRO) {
 
     $.ajax({
-        url: API("api/loja_vendedor.php"),
+        url: API("api/vendedor/lojas/loja_vendedor.php"),
         type: "POST",
         data: { id_vendedor: USUARIO.id },
         dataType: "json",
@@ -161,7 +161,7 @@ function CARREGAR_LOJA(USUARIO, AO_CARREGAR, AO_ERRO) {
 function CARREGAR_PRODUTOS(USUARIO, AO_CARREGAR, AO_ERRO) {
 
     $.ajax({
-        url: API("api/listar_produtos.php"),
+        url: API("api/vendedor/produtos/listar_produtos.php"),
         type: "POST",
         data: { id_vendedor: USUARIO.id },
         dataType: "json",

@@ -57,7 +57,7 @@ function BUSCAR_CONTAGEM_GERAL() {
         FORM.append("id_user", USUARIO.id);
         FORM.append("apenas_contagem", "1");
 
-        fetch(API("api/carrinho_listar.php"), { method: "POST", body: FORM })
+        fetch(API("api/cliente/carrinho/carrinho_listar.php"), { method: "POST", body: FORM })
             .then(RESPOSTA => RESPOSTA.json())
             .then(RESPOSTA => {
 

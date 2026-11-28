@@ -4,7 +4,7 @@ function POST_CADASTRO() {
     const CARREGAR = $("#carregar");
 
     $.ajax({
-        url: API("api/cadastro.php"),
+        url: API("api/comum/cadastro.php"),
         type: "POST",
         data: FORM.serialize(),
         dataType: "json",

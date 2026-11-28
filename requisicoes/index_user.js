@@ -5,7 +5,7 @@ function CARREGAR_USER() {
     const tipo = USUARIO.tipo;
 
     $.ajax({
-        url: API("api/index_user.php"),
+        url: API("api/cliente/lojas/index_user.php"),
         type: "POST",
         data: { 
             id_user: id_user,

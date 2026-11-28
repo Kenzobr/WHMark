@@ -5,7 +5,7 @@ header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 
-require_once("conexao.php");
+require_once __DIR__ . '/../../comum/conexao.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -107,7 +107,7 @@ if (!$info || !isset($tiposPermitidos[$info[2]])) {
     resposta(400, 'erro', 'A imagem deve ser JPG, PNG ou WEBP.');
 }
 
-$pasta = __DIR__ . '/../uploads/produtos/';
+$pasta = PASTA_UPLOADS . 'produtos/';
 
 if (!is_dir($pasta)) {
     mkdir($pasta, 0755, true);

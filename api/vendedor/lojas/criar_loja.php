@@ -5,7 +5,7 @@ header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 
-require_once("conexao.php");
+require_once __DIR__ . '/../../comum/conexao.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -114,7 +114,7 @@ if (isset($_FILES['logo']) && $_FILES['logo']['error'] !== UPLOAD_ERR_NO_FILE) {
         resposta(400, 'erro', 'A logo deve ser JPG, PNG ou WEBP.');
     }
 
-    $pasta = __DIR__ . '/../uploads/lojas/';
+    $pasta = PASTA_UPLOADS . 'lojas/';
 
     if (!is_dir($pasta)) {
         mkdir($pasta, 0755, true);
@@ -160,7 +160,7 @@ if (!$resultado) {
 
     // Se o banco falhou, não deixa a logo órfã na pasta
     if ($logoCaminho !== '') {
-        @unlink(__DIR__ . '/../' . $logoCaminho);
+        @unlink(RAIZ_PROJETO . '/' . $logoCaminho);
     }
 
     resposta(500, 'erro', 'Não foi possível criar a loja.');

@@ -8,7 +8,7 @@ function CARREGAR_LOJA() {
 
 
     $.ajax({
-        url: API("api/loja_dados.php"),
+        url: API("api/cliente/lojas/loja_dados.php"),
         type: "POST",
         data: { 
             id_user: id_user,

@@ -2,7 +2,7 @@
    DETALHE DO PRODUTO (CLIENTE) - produto.html?id_l=1&id_p=5
    Depende de: requisicoes/api.js, requisicoes/loja_cliente.js
 
-   Usa o mesmo api/produtos_loja.php da listagem e pega o produto
+   Usa o mesmo api/cliente/produtos/produtos_loja.php da listagem e pega o produto
    pelo id (assim o backend precisa de um endpoint só para leitura).
 ========================================================= */
 

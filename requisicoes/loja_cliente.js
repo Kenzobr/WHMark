@@ -196,7 +196,7 @@ function GET_TEMA_SALVO(ID_LOJA) {
 })();
 
 /* ===================== CARRINHO (BANCO DE DADOS) =====================
-   O carrinho fica na tabela "carrinho" (api/carrinho_*.php).
+   O carrinho fica na tabela "carrinho" (api/cliente/carrinho/carrinho_*.php).
    No navegador fica só a CONTAGEM, para o número do 🛒 aparecer na hora:
    carrinho_contagem_<id_user> = { total: 5, lojas: { "3": 4, "4": 1 } }
 
@@ -298,7 +298,7 @@ function REQ_CARRINHO(ROTA, DADOS) {
 function CARRINHO_LISTAR(ID_LOJA) {
 
     return REQ_CARRINHO(
-        "api/carrinho_listar.php",
+        "api/cliente/carrinho/carrinho_listar.php",
         ID_LOJA ? { id_loja: ID_LOJA } : {}
     ).then(function (R) {
 
@@ -313,7 +313,7 @@ function CARRINHO_LISTAR(ID_LOJA) {
 /* Soma QTD ao que já tem no carrinho */
 function CARRINHO_ADICIONAR(ID_PRODUTO, QTD) {
 
-    return REQ_CARRINHO("api/carrinho_adicionar.php", {
+    return REQ_CARRINHO("api/cliente/carrinho/carrinho_adicionar.php", {
         id_produto: ID_PRODUTO,
         quantidade: Math.min(QTD_MAXIMA, Math.max(1, parseInt(QTD, 10) || 1))
     });
@@ -322,7 +322,7 @@ function CARRINHO_ADICIONAR(ID_PRODUTO, QTD) {
 /* Troca a quantidade (0 remove) */
 function CARRINHO_ALTERAR(ID_PRODUTO, QTD) {
 
-    return REQ_CARRINHO("api/carrinho_alterar.php", {
+    return REQ_CARRINHO("api/cliente/carrinho/carrinho_alterar.php", {
         id_produto: ID_PRODUTO,
         quantidade: Math.max(0, Math.min(QTD_MAXIMA, parseInt(QTD, 10) || 0))
     });
@@ -337,7 +337,7 @@ function CARRINHO_REMOVER(ID_PRODUTO) {
 function CARRINHO_LIMPAR(ID_LOJA) {
 
     return REQ_CARRINHO(
-        "api/carrinho_limpar.php",
+        "api/cliente/carrinho/carrinho_limpar.php",
         ID_LOJA ? { id_loja: ID_LOJA } : {}
     );
 }
@@ -349,7 +349,7 @@ function ATUALIZAR_CONTAGEM_CARRINHO() {
         return;
     }
 
-    REQ_CARRINHO("api/carrinho_listar.php", { apenas_contagem: "1" })
+    REQ_CARRINHO("api/cliente/carrinho/carrinho_listar.php", { apenas_contagem: "1" })
         .catch(function () { });
 }
 
@@ -394,7 +394,7 @@ function TOTAL_CARRINHO(ITENS) {
 /* ===================== REQUISIÇÕES ===================== */
 
 /*
-   POST api/produtos_loja.php  { id_user, id_loja }
+   POST api/cliente/produtos/produtos_loja.php  { id_user, id_loja }
    dados: { loja: {...}, produtos: [...] }   (ver API_NOVAS.md)
 */
 /* SEM_TEMA = true: não pinta a página com as cores da loja
@@ -404,7 +404,7 @@ function CARREGAR_PRODUTOS_LOJA(ID_LOJA, AO_CARREGAR, AO_ERRO, SEM_TEMA) {
     const USUARIO = GET_USUARIO();
 
     $.ajax({
-        url: API("api/produtos_loja.php"),
+        url: API("api/cliente/produtos/produtos_loja.php"),
         type: "POST",
         data: {
             id_user: USUARIO ? USUARIO.id : 0,
@@ -451,14 +451,14 @@ function CARREGAR_PRODUTOS_LOJA(ID_LOJA, AO_CARREGAR, AO_ERRO, SEM_TEMA) {
 }
 
 /*
-   POST api/criar_pedido.php
+   POST api/cliente/pedidos/criar_pedido.php
    { id_user, id_loja, id_forma_de_pagamento, observacao }
    (os itens o backend lê da tabela carrinho)
 */
 function ENVIAR_PEDIDO(DADOS, ANTES, AO_SUCESSO, AO_ERRO) {
 
     $.ajax({
-        url: API("api/criar_pedido.php"),
+        url: API("api/cliente/pedidos/criar_pedido.php"),
         type: "POST",
         data: DADOS,
         dataType: "json",
@@ -591,7 +591,7 @@ function ATUALIZAR_BADGE_CARRINHO() {
 }
 
 /*
-   POST api/formas_pagamento.php  (sem parâmetros)
+   POST api/cliente/pedidos/formas_pagamento.php  (sem parâmetros)
    dados: [{ id, nome }, ...]  -> preenche o <select> com value = id
 */
 function CARREGAR_FORMAS_PAGAMENTO(SELECT) {
@@ -599,7 +599,7 @@ function CARREGAR_FORMAS_PAGAMENTO(SELECT) {
     SELECT.prop("disabled", true);
 
     $.ajax({
-        url: API("api/formas_pagamento.php"),
+        url: API("api/cliente/pedidos/formas_pagamento.php"),
         type: "POST",
         dataType: "json",
 

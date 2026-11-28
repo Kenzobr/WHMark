@@ -3,9 +3,9 @@
    Depende de: requisicoes/api.js, requisicoes/loja_cliente.js
 
    O carrinho fica no BANCO (tabela carrinho):
-   - api/carrinho_listar.php  (sem id_loja: todas as lojas)
-   - api/carrinho_alterar.php (− / + / digitar / ×)
-   - api/criar_pedido.php     (1 chamada por loja; cada loja vira um pedido)
+   - api/cliente/carrinho/carrinho_listar.php  (sem id_loja: todas as lojas)
+   - api/cliente/carrinho/carrinho_alterar.php (− / + / digitar / ×)
+   - api/cliente/pedidos/criar_pedido.php     (1 chamada por loja; cada loja vira um pedido)
 ========================================================= */
 
 let FINALIZANDO = false;

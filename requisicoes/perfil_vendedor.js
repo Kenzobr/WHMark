@@ -167,7 +167,7 @@ $("#form_loja_perfil").on("submit", function (EVENTO) {
     const FORM = $(this);
 
     $.ajax({
-        url: API("api/atualizar_loja.php"),
+        url: API("api/vendedor/lojas/atualizar_loja.php"),
         type: "POST",
         data: new FormData(this),
         processData: false,
@@ -299,7 +299,7 @@ $("#v_documento").on("input", function () {
 function CARREGAR_VENDEDOR() {
 
     $.ajax({
-        url: API("api/perfil_vendedor.php"),
+        url: API("api/vendedor/perfil/perfil_vendedor.php"),
         type: "POST",
         data: { id_vendedor: USUARIO_ATUAL.id },
         dataType: "json",
@@ -356,7 +356,7 @@ $("#form_vendedor").on("submit", function (EVENTO) {
     const FORM = $(this);
 
     $.ajax({
-        url: API("api/atualizar_vendedor.php"),
+        url: API("api/vendedor/perfil/atualizar_vendedor.php"),
         type: "POST",
         data: FORM.serialize(),
         dataType: "json",
@@ -428,7 +428,7 @@ $("#form_senha").on("submit", function (EVENTO) {
     }
 
     $.ajax({
-        url: API("api/alterar_senha.php"),
+        url: API("api/vendedor/perfil/alterar_senha.php"),
         type: "POST",
         data: FORM.serialize(),
         dataType: "json",

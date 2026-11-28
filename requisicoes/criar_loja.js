@@ -154,7 +154,7 @@ function POST_LOJA() {
     const CARREGAR = $("#carregar");
 
     $.ajax({
-        url: API("api/criar_loja.php"),
+        url: API("api/vendedor/lojas/criar_loja.php"),
         type: "POST",
         data: new FormData(FORM[0]),
         processData: false,

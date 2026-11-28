@@ -1,8 +1,8 @@
 /* =========================================================
    PERFIL DO USUÁRIO (CLIENTE) - perfil_usuario.html
-   - api/perfil_usuario.php    (carrega dados + últimos pedidos)
-   - api/atualizar_usuario.php (telefone, documento e senha)
-   - api/excluir_usuario.php   (apaga a conta, pede a senha)
+   - api/cliente/perfil/perfil_usuario.php    (carrega dados + últimos pedidos)
+   - api/cliente/perfil/atualizar_usuario.php (telefone, documento e senha)
+   - api/cliente/perfil/excluir_usuario.php   (apaga a conta, pede a senha)
 ========================================================= */
 
 function GET_USUARIO() {
@@ -111,7 +111,7 @@ $("#p_documento").on("input", function () {
 function CARREGAR_PERFIL() {
 
     $.ajax({
-        url: API("api/perfil_usuario.php"),
+        url: API("api/cliente/perfil/perfil_usuario.php"),
         type: "POST",
         data: { id_user: USUARIO_ATUAL.id },
         dataType: "json",
@@ -230,7 +230,7 @@ $("#form_perfil").on("submit", function (EVENTO) {
     }
 
     $.ajax({
-        url: API("api/atualizar_usuario.php"),
+        url: API("api/cliente/perfil/atualizar_usuario.php"),
         type: "POST",
         data: FORM.serialize() + "&id_user=" + encodeURIComponent(USUARIO_ATUAL.id),
         dataType: "json",
@@ -309,7 +309,7 @@ $("#form_excluir").on("submit", function (EVENTO) {
     const FORM = $(this);
 
     $.ajax({
-        url: API("api/excluir_usuario.php"),
+        url: API("api/cliente/perfil/excluir_usuario.php"),
         type: "POST",
         data: {
             id_user: USUARIO_ATUAL.id,

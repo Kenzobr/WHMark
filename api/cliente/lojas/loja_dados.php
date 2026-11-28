@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 
-require_once("conexao.php");
+require_once __DIR__ . '/../../comum/conexao.php';
 
 /* ===================== FUNÇÕES DO HTML ===================== */
 

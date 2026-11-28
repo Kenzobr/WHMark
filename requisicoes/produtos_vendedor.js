@@ -24,7 +24,7 @@ function CARREGAR_CATEGORIAS() {
     const SELECT = $("#id_categoria");
 
     $.ajax({
-        url: API("api/categorias_produtos.php"),
+        url: API("api/comum/categorias_produtos.php"),
         type: "POST",
         dataType: "json",
 
@@ -151,7 +151,7 @@ function POST_PRODUTO() {
     const CARREGAR = $("#carregar");
 
     $.ajax({
-        url: API("api/criar_produto.php"),
+        url: API("api/vendedor/produtos/criar_produto.php"),
         type: "POST",
         data: new FormData(FORM[0]),
         processData: false,
