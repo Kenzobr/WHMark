@@ -961,3 +961,37 @@ button:hover {
 
     padding: 20px;
 }
+
+/* =========================
+   BADGE DO CARRINHO (FOOTER)
+========================= */
+
+.menu-carrinho {
+    position: relative;
+}
+
+.carrinho-badge-geral {
+    display: none;
+
+    position: absolute;
+    top: 8px;
+    left: calc(50% + 6px);
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    border-radius: 9px;
+
+    background-color: #111;
+    color: #fff;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+}
+
+.carrinho-badge-geral.visivel {
+    display: block;
+}

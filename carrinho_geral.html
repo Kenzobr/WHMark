@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Carrinho · WHMARK</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/carrinho_geral.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="top-header">
+
+        <div class="header-content">
+
+            <h1>WHMARK</h1>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTEÚDO -->
+
+    <main class="cg-container">
+
+        <div class="cg-titulo">
+
+            <h2>Meu carrinho</h2>
+
+            <p id="cg_subtitulo">Carregando...</p>
+
+        </div>
+
+
+        <!-- Resultado depois de finalizar (sucesso / erro por loja) -->
+
+        <section class="cg-resultado" id="cg_resultado" hidden></section>
+
+
+        <div class="cg-layout" id="cg_layout">
+
+
+            <!-- UM BLOCO POR LOJA (montado pelo JS) -->
+
+            <section class="cg-lojas" id="cg_lojas"></section>
+
+
+            <!-- RESUMO GERAL -->
+
+            <aside class="cg-resumo" id="cg_resumo">
+
+                <h3>Resumo</h3>
+
+                <div id="cg_resumo_lojas"></div>
+
+                <div class="cg-resumo-total">
+                    <span>Total</span>
+                    <strong id="cg_total">R$ 0,00</strong>
+                </div>
+
+
+                <form id="cg_form">
+
+                    <label for="cg_pagamento">Forma de pagamento</label>
+
+                    <select id="cg_pagamento" name="forma_pagamento" required>
+                        <option value="pix">PIX</option>
+                        <option value="dinheiro">Dinheiro</option>
+                        <option value="cartao">Cartão na entrega</option>
+                    </select>
+
+
+                    <label for="cg_observacao">Observação (opcional)</label>
+
+                    <textarea
+                        id="cg_observacao"
+                        name="observacao"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Vai para todas as lojas do pedido"
+                    ></textarea>
+
+
+                    <div class="cg-mensagem" id="cg_mensagem"></div>
+
+                    <button type="submit" class="cg-btn" id="cg_finalizar_tudo">
+                        Finalizar tudo
+                    </button>
+
+                    <p class="cg-nota">
+                        Cada loja recebe um pedido separado.
+                    </p>
+
+                </form>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <div id="footer"></div>
+
+    <div id="aviso" class="aviso"></div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/api.js"></script>
+    <script src="requisicoes/loja_cliente.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="requisicoes/carrinho_geral.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            INICIAR_CARRINHO_GERAL();
+
+        });
+    </script>
+
+</body>
+
+</html>

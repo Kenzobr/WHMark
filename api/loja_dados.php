@@ -12,18 +12,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once("conexao.php");
 
+/* ===================== FUNÇÕES DO HTML ===================== */
+
+// Escapa texto para colocar no HTML (nome com ' ou < não quebra a página)
+function e($valor)
+{
+    return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
+}
+
+// Só aceita cor no formato #rrggbb; senão usa a padrão
+function cor($valor, $padrao)
+{
+    return preg_match('/^#[0-9a-fA-F]{6}$/', (string) $valor) ? $valor : $padrao;
+}
+
 $id_user = (int) ($_POST['id_user'] ?? 0);
-$id_loja = (string) ($_POST['id_loja'] ?? '');
+$id_loja = (int) ($_POST['id_loja'] ?? 0);
 
 
 if ($id_user <= 0) {
     resposta(400, 'erro', 'User inválido.');
 }
 
+if ($id_loja <= 0) {
+    resposta(400, 'erro', 'Loja inválida.');
+}
+
 $sql_user = "SELECT id, nome FROM usuarios WHERE id = $id_user LIMIT 1";
-  
+
 $res_user = mysqli_query($conn, $sql_user);
-  
+
 if (!$res_user) {
     error_log("Erro SQL usuário: " . mysqli_error($conn));
     resposta(500, 'erro', 'Erro ao consultar o usuário.');
@@ -43,8 +61,8 @@ $nome_user = $res_usuario['nome'];
 // } catch (RuntimeException $e) {
 //     resposta(400, 'erro', 'Não foi possível validar o ID da loja.');
 // }
-  
-$sql_lojas = "SELECT * FROM lojas where id='$id_loja'";
+
+$sql_lojas = "SELECT * FROM lojas WHERE id = $id_loja LIMIT 1";
 
 $query_lojas = mysqli_query($conn, $sql_lojas);
 
@@ -53,7 +71,12 @@ if (!$query_lojas) {
     resposta(500, 'erro', 'Erro ao consultar as lojas.');
 }
 
+if (mysqli_num_rows($query_lojas) === 0) {
+    resposta(404, 'erro', 'Loja não encontrada.');
+}
+
 $html_lojas = "";
+$dados_loja = null;
 
 $html_header = "";
 
@@ -64,33 +87,46 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
 
     $html_produtos = "";
     $html_categorias = "";
-    
-    $id_loja = $loja['id'];
-    $nome = $loja['nome'];
-    $especialidade = $loja['especialidade'];
-    $categoria = $loja['categoria'];
-    $descricao_loja = $loja['descricao'];
+
+    $id_loja = (int) $loja['id'];
+    $nome = e($loja['nome']);
+    $especialidade = e($loja['especialidade']);
+    $categoria = e($loja['categoria']);
+    $descricao_loja = e($loja['descricao']);
     $logo = $loja['logo'];
-    $cor_header = $loja['cor_header'];
-    $cor_texto_header = $loja['cor_texto_header'];
-    $cor_fundo = $loja['cor_fundo'];
-    $cor_texto = $loja['cor_texto'];
-    $cor_destaque = $loja['cor_destaque'];
+    $cor_header = cor($loja['cor_header'], '#d90429');
+    $cor_texto_header = cor($loja['cor_texto_header'], '#ffffff');
+    $cor_fundo = cor($loja['cor_fundo'], '#f7f7f7');
+    $cor_texto = cor($loja['cor_texto'], '#111111');
+    $cor_destaque = cor($loja['cor_destaque'], '#d90429');
+
+    $dados_loja = [
+        'id'               => $id_loja,
+        'nome'             => $loja['nome'],
+        'descricao'        => $loja['descricao'],
+        'logo'             => $loja['logo'],
+        'cor_header'       => $cor_header,
+        'cor_texto_header' => $cor_texto_header,
+        'cor_fundo'        => $cor_fundo,
+        'cor_texto'        => $cor_texto,
+        'cor_destaque'     => $cor_destaque
+    ];
 
 
 
 
     //////////////// produtos
 
-    $sql_produtos = "SELECT 
+    $sql_produtos = "SELECT
                     p.*,
                     c.nome as categoria_nome
 
                     from produtos p
                     left join categorias_produtos c on c.id = p.id_categoria
 
-                    where p.id_loja = '$id_loja'
-                        
+                    where p.id_loja = $id_loja
+                    order by p.id desc
+
                         ";
 
     $sql_query_produtos = mysqli_query($conn, $sql_produtos);
@@ -99,32 +135,36 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
         error_log("Erro SQL produtos: " . mysqli_error($conn));
         resposta(500, 'erro', 'Erro ao consultar os produtos.');
     }
-    
+
     while($produto = mysqli_fetch_assoc($sql_query_produtos)){
 
-        $link_produtos = $link.$produto['imagem'];
-        $produto_nome = $produto['nome'];
-        $categoria = $produto['categoria_nome'];
-        $descricao_produto = $produto['descricao'];
+        $id_produto = (int) $produto['id'];
+        $link_produtos = e($link.$produto['imagem']);
+        $produto_nome = e($produto['nome']);
+        $categoria_produto = e($produto['categoria_nome'] ?? 'Sem categoria');
+        $descricao_produto = e($produto['descricao']);
         $valor = number_format($produto['valor'], 2, ',', '.');
         $valor = 'R$ ' . $valor;
+
+        // Abre o detalhe do produto (produto.html)
+        $link_produto = "produto.html?id_l={$id_loja}&id_p={$id_produto}";
 
 
 
         $html_produtos .= "
-        
-                            <article class='product-card'>
+
+                            <article class='product-card' onclick=\"window.location.href='{$link_produto}'\" style='cursor:pointer'>
 
                                 <img
                                     src='{$link_produtos}'
-                                    alt='Produto 1'
+                                    alt='{$produto_nome}'
                                     class='product-image'
                                 >
 
                                 <div class='product-info'>
 
                                     <span class='product-category' style='color:{$cor_destaque}'>
-                                        {$categoria}
+                                        {$categoria_produto}
                                     </span>
 
                                     <h3>{$produto_nome}</h3>
@@ -139,7 +179,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                                             {$valor}
                                         </strong>
 
-                                        <button style='background:{$cor_destaque}'>
+                                        <button type='button' style='background:{$cor_destaque}'>
                                             Ver produto
                                         </button>
 
@@ -166,7 +206,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                 id_categoria,
                 MIN(id) AS produto_id
             FROM produtos
-            WHERE id_loja = '$id_loja'
+            WHERE id_loja = $id_loja
             AND id_categoria IS NOT NULL
             GROUP BY id_categoria
         ) AS escolhidos
@@ -183,23 +223,26 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
         error_log("Erro SQL categorias: " . mysqli_error($conn));
         resposta(500, 'erro', 'Erro ao consultar as categorias.');
     }
-        
+
 
     while ($cat = mysqli_fetch_assoc($query_categorias)) {
 
-    $categoria_id = $cat['categoria_id'];
-    $categoria_nome = limpar($conn, $cat['categoria_nome']);
+    $categoria_id = (int) $cat['categoria_id'];
+    $categoria_nome = e($cat['categoria_nome']);
 
-    $categoria_imagem = $link . $cat['categoria_imagem'];
+    $categoria_imagem = e($link . $cat['categoria_imagem']);
+
+    // Abre a listagem já filtrada pela categoria (produtos.html lê o ?cat=)
+    $link_categoria = "produtos.html?id_l={$id_loja}&cat={$categoria_id}";
 
 
     $html_categorias .= "
-    
-                    <article class='category-card'>
+
+                    <article class='category-card' onclick=\"window.location.href='{$link_categoria}'\">
 
                         <img
                             src='{$categoria_imagem}'
-                            alt='categoria1'
+                            alt='{$categoria_nome}'
                         >
 
                         <div class='category-info'>
@@ -220,7 +263,11 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
 
 
 
+    if ($html_produtos === "") {
 
+        $html_produtos = "<p style='color:{$cor_texto}'>Esta loja ainda não cadastrou produtos.</p>";
+
+    }
 
 
 
@@ -254,7 +301,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
 
                         <div class='section-title'>
 
-                            <h2>Categorias</h2>
+                            <h2 style='color:{$cor_texto}'>Categorias</h2>
 
                         </div>
 
@@ -268,15 +315,15 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                     </section>
 
 
-            
+
 
                     <section class='products-section' id='produtos'>
 
                         <div class='section-title'>
 
-                            <h2>Produtos</h2>
+                            <h2 style='color:{$cor_texto}'>Produtos</h2>
 
-                            <p>
+                            <p style='color:{$cor_texto}'>
                                 Confira alguns dos nossos produtos.
                             </p>
 
@@ -289,7 +336,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                             {$html_produtos}
 
 
-                        
+
 
                         </div>
 
@@ -316,7 +363,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
 
                         <span style='color: {$cor_texto_header}'>Produtos/Serviços</span>
 
-                    
+
 
                 </a>
 
@@ -329,15 +376,23 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                 </a>
 
 
+                <a href='index_user.html' class='menu-item'>
+
+                    <span class='menu-icon' style='color: {$cor_texto_header}'>↩</span>
+                    <span style='color: {$cor_texto_header}'>Voltar</span>
+
+                </a>
+
+
 
             </footer>
 
 
-          
+
     ";
 
 
-    
+
 }
 
 resposta(
@@ -345,9 +400,8 @@ resposta(
     "sucesso",
     "DEU BOA",
     [
-            "html" => $html_lojas
+            "html" => $html_lojas,
+            // Usado pelo loja_dados.js para guardar o tema (as páginas novas já abrem com as cores)
+            "loja" => $dados_loja
     ]
 );
-
-
-

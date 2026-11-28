@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Carrinho · WHMARK</title>
+
+    <link rel="stylesheet" href="css/loja.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/loja_cliente.css">
+
+    <script src="requisicoes/api.js"></script>
+    <script src="requisicoes/loja_cliente.js"></script>
+</head>
+
+<body>
+
+    <div id="header_loja">
+        <header class="store-header compacto">
+            <div class="store-header-content">
+                <div class="store-header-textos">
+                    <h1>Carrinho</h1>
+                </div>
+            </div>
+        </header>
+    </div>
+
+
+    <main class="store-container">
+
+        <div class="section-title">
+            <h2>Seu carrinho</h2>
+            <p id="carrinho_subtitulo">Revise os itens antes de finalizar.</p>
+        </div>
+
+
+        <div class="carrinho-layout" id="carrinho_layout">
+
+
+            <!-- =========================
+                 ITENS
+            ========================== -->
+
+            <section class="carrinho-itens" id="carrinho_itens"></section>
+
+
+            <!-- =========================
+                 RESUMO + FINALIZAR
+            ========================== -->
+
+            <aside class="carrinho-resumo" id="carrinho_resumo">
+
+                <h3>Resumo do pedido</h3>
+
+                <div class="resumo-linha">
+                    <span id="resumo_qtd">0 itens</span>
+                    <span id="resumo_subtotal">R$ 0,00</span>
+                </div>
+
+                <div class="resumo-linha resumo-total">
+                    <span>Total</span>
+                    <strong id="resumo_total">R$ 0,00</strong>
+                </div>
+
+
+                <form id="form_pedido">
+
+                    <label for="forma_pagamento">Forma de pagamento</label>
+
+                    <select id="forma_pagamento" name="forma_pagamento" required>
+                        <option value="pix">PIX</option>
+                        <option value="dinheiro">Dinheiro</option>
+                        <option value="cartao">Cartão na entrega</option>
+                    </select>
+
+
+                    <label for="observacao">Observação (opcional)</label>
+
+                    <textarea
+                        id="observacao"
+                        name="observacao"
+                        rows="3"
+                        maxlength="500"
+                        placeholder="Ex.: tamanho, cor, horário para retirada..."
+                    ></textarea>
+
+
+                    <div id="carregar_pedido" class="mensagem-form"></div>
+
+                    <button type="submit" class="btn-loja" id="btn_finalizar">
+                        Finalizar pedido
+                    </button>
+
+                </form>
+
+                <a href="#" class="btn-loja-contorno" id="continuar_comprando">Continuar comprando</a>
+
+                <a href="carrinho_geral.html" class="btn-texto">Ver carrinho de todas as lojas</a>
+
+                <button type="button" class="btn-texto" id="btn_limpar">Esvaziar carrinho</button>
+
+            </aside>
+
+        </div>
+
+
+        <!-- Aparece depois que o pedido é enviado -->
+
+        <section class="pedido-sucesso" id="pedido_sucesso" hidden>
+
+            <div class="sucesso-icone">✓</div>
+
+            <h2>Pedido enviado!</h2>
+
+            <p id="sucesso_texto">A loja recebeu o seu pedido.</p>
+
+            <a href="#" class="btn-loja" id="sucesso_voltar">Voltar para a loja</a>
+
+        </section>
+
+    </main>
+
+
+    <footer class="bottom-menu" id="footer"></footer>
+
+    <div id="aviso" class="aviso"></div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/carrinho.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            INICIAR_CARRINHO();
+
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Produto · WHMARK</title>
+
+    <link rel="stylesheet" href="css/loja.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/loja_cliente.css">
+
+    <script src="requisicoes/api.js"></script>
+    <script src="requisicoes/loja_cliente.js"></script>
+</head>
+
+<body>
+
+    <div id="header_loja">
+        <header class="store-header compacto">
+            <div class="store-header-content">
+                <div class="store-header-textos">
+                    <h1>Carregando...</h1>
+                </div>
+            </div>
+        </header>
+    </div>
+
+
+    <main class="store-container">
+
+        <a href="#" class="voltar-link" id="voltar_produtos">← Voltar aos produtos</a>
+
+
+        <!-- =========================
+             DETALHE DO PRODUTO
+        ========================== -->
+
+        <section class="produto-pagina" id="produto_pagina">
+
+            <div class="produto-galeria">
+                <div class="produto-foto carregando"></div>
+            </div>
+
+            <div class="produto-dados">
+
+                <span class="product-category" id="produto_categoria">&nbsp;</span>
+
+                <h1 id="produto_nome">Carregando...</h1>
+
+                <strong class="produto-preco" id="produto_preco"></strong>
+
+                <div class="produto-bloco" id="bloco_descricao" hidden>
+                    <h4>Descrição</h4>
+                    <p id="produto_descricao"></p>
+                </div>
+
+                <div class="produto-bloco" id="bloco_especificacao" hidden>
+                    <h4>Especificações</h4>
+                    <p id="produto_especificacao"></p>
+                </div>
+
+
+                <div class="produto-compra">
+
+                    <div class="qtd-controle" aria-label="Quantidade">
+                        <button type="button" id="qtd_menos" aria-label="Diminuir">−</button>
+                        <input type="number" id="qtd" value="1" min="1" max="99" inputmode="numeric">
+                        <button type="button" id="qtd_mais" aria-label="Aumentar">+</button>
+                    </div>
+
+                    <button type="button" class="btn-loja" id="btn_adicionar" disabled>
+                        Adicionar ao carrinho
+                    </button>
+
+                </div>
+
+                <a href="#" class="btn-loja-contorno" id="ir_carrinho">Ir para o carrinho</a>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             RELACIONADOS
+        ========================== -->
+
+        <section class="products-section relacionados" id="secao_relacionados" hidden>
+
+            <div class="section-title">
+                <h2>Você também pode gostar</h2>
+            </div>
+
+            <div class="products-list" id="lista_relacionados"></div>
+
+        </section>
+
+    </main>
+
+
+    <footer class="bottom-menu" id="footer"></footer>
+
+    <div id="aviso" class="aviso"></div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/produto.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            INICIAR_PRODUTO();
+
+        });
+    </script>
+
+</body>
+
+</html>
