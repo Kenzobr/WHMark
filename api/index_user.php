@@ -60,21 +60,25 @@ if (!$query_lojas) {
 }
 
 $html_lojas = "";
+$link = $acs['link'];
 
 while ($loja = mysqli_fetch_assoc($query_lojas)) {
+    $id_loja = $loja['id'];
+    $id_loja_cript = criptografar($id_loja);
     $nome_loja = $loja['nome'];
     $especialidade = $loja['especialidade'];
     $categoria = $loja['categoria'];
     $foto_loja = $loja['logo'];
+    $url_logo = $link.$foto_loja;
     $logo_api = $api.$foto_loja;
     // $horario = $loja['horario'];
 
     $html_lojas .= "
 
-            <article class='business-card' onclick='window.top.location='loja_dados.html?id=urban123''>
+          <article class='business-card' onclick=\"window.location.href='loja_dados.html?id={$id_loja}'\">
 
                     <img
-                        src='{$logo_api}'
+                        src='{$url_logo}'
                         alt='LOJA'
                         class='business-image'
                     >

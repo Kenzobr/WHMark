@@ -89,4 +89,11 @@ function descriptografar($texto)
 
     return $resultado;
 }
+
+
+    $sql_config = "SELECT * FROM configuracoes where id = 1";
+    $query = mysqli_query($conn, $sql_config);
+    $acs = mysqli_fetch_array($query);
+
+
 ?>
