@@ -22,11 +22,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
  * CONFIRA: nome da tabela e das colunas das formas de pagamento.
  * Se for diferente, troque só aqui e no criar_pedido.php.
  */
-$TABELA_FORMAS = 'formas_pagamento';
+$TABELA_FORMAS = 'formas_pagamentos';
 
 /* ===================== BUSCA AS FORMAS ===================== */
 
-$sql = "SELECT id, nome FROM $TABELA_FORMAS ORDER BY nome ASC";
+$sql = "SELECT id, forma FROM formas_pagamentos ORDER BY forma ASC";
 
 $res = mysqli_query($conn, $sql);
 
@@ -41,7 +41,7 @@ while ($linha = mysqli_fetch_assoc($res)) {
 
     $formas[] = [
         'id'   => (int) $linha['id'],
-        'nome' => $linha['nome']
+        'nome' => $linha['forma']
     ];
 }
 

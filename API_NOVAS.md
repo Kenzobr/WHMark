@@ -1,6 +1,7 @@
 # Endpoints novos do lado do cliente (já implementados)
 
-As telas `produtos.html`, `produto.html`, `carrinho.html` e `carrinho_geral.html` usam **3 endpoints novos**.
+As telas `produtos.html`, `produto.html`, `carrinho.html` e `carrinho_geral.html` usam os endpoints abaixo.
+O **carrinho fica no banco** (tabela `carrinho`), ligado ao usuário.
 Siga o mesmo padrão dos outros arquivos da pasta `api/`:
 headers de CORS, `require_once("conexao.php")`, `OPTIONS` → 204, só `POST`,
 e sempre responder com `resposta($codigo, $status, $mensagem, $dados)`.
@@ -69,7 +70,7 @@ Preenche o select "Forma de pagamento" dos dois carrinhos. Igual ao `categorias_
 sem parâmetros, só um SELECT na tabela das formas de pagamento.
 
 ```php
-$sql = "SELECT id, nome FROM <sua_tabela_de_formas> ORDER BY nome ASC";
+$sql = "SELECT id, forma FROM formas_pagamentos ORDER BY forma ASC";
 ...
 resposta(200, 'sucesso', 'Formas carregadas.', $formas);   // [{ "id": 1, "nome": "PIX" }, ...]
 ```
@@ -89,33 +90,86 @@ Chamado no **Finalizar pedido** do carrinho da loja e no carrinho geral
 |-------------------------|-------------|-----|
 | `id_user`               | int         | vai para `pedidos.id_usuario` |
 | `id_loja`               | int         | vai para `pedidos.id_loja` |
-| `itens`                 | string JSON | `[{"id_produto":5,"quantidade":2}, ...]` → `json_decode($_POST['itens'], true)` |
-| `id_forma_de_pagamento` | int         | vai para `pedidos.id_forma_de_pagamento` (conferir se existe na tabela) |
+| `id_forma_de_pagamento` | int         | vai para `pedidos.id_forma_pagamento` (confere em `formas_pagamentos`) |
 | `observacao`            | string      | opcional, até 500 caracteres |
 
-**Importante:** o frontend **não manda preço**. O backend busca o `valor` de cada produto
-(`WHERE id IN (...) AND id_loja = $idLoja`), confere se todos são dessa loja e calcula o total.
+**Os itens não vêm do navegador:** o backend lê a tabela `carrinho` do usuário
+(só os produtos dessa loja), pega nome e preço da tabela `produtos` e calcula o total.
+Depois do pedido criado, esses itens são apagados do carrinho **na mesma transação**.
 
-Validações sugeridas: usuário existe, loja existe, `itens` é array não vazio,
-`quantidade` entre 1 e 99, produtos existem nessa loja, forma de pagamento existe.
+Validações: usuário existe, loja existe, forma de pagamento existe, carrinho dessa loja não está vazio.
 
 **Gravação** (com transação):
 
 1. `mysqli_begin_transaction($conn)`
-2. `INSERT INTO pedidos (id_usuario, id_loja, total, id_forma_de_pagamento, observacao, status, data_cadastro) VALUES (..., 'pendente', NOW())`
+2. `INSERT INTO pedidos (id_usuario, id_loja, total, id_forma_pagamento, observacao, status) VALUES (..., 'pendente')` (`data_cadastro` o banco preenche)
 3. `$idPedido = mysqli_insert_id($conn)`
 4. Para cada item: `INSERT INTO pedidos_itens (id_pedido, id_produto, nome, valor_unitario, quantidade)`
    com o nome e o valor **do banco**
-5. Tudo ok → `mysqli_commit($conn)`; qualquer erro → `mysqli_rollback($conn)` e `resposta(500, ...)`
+5. `DELETE FROM carrinho WHERE id_usuario = X AND id_produto IN (...)`
+6. Tudo ok → `mysqli_commit($conn)`; qualquer erro → `mysqli_rollback($conn)` e `resposta(500, ...)`
+   (se der erro, o carrinho continua como estava)
 
 **Responde** `resposta(201, 'sucesso', 'Pedido enviado com sucesso!', $dados)` com:
 
 ```json
-{ "id_pedido": 12, "total": "239.70" }
+{ "id_pedido": 12, "total": "239.70", "contagem": { ... } }
 ```
 
 Os dois campos são opcionais pro JS (se vierem, aparecem na tela de sucesso).
 Em erro, qualquer `resposta(4xx, 'erro', 'mensagem')`: o JS mostra a mensagem.
+
+---
+
+## 4. Carrinho no banco
+
+### Tabela (criar no phpMyAdmin)
+
+```sql
+CREATE TABLE carrinho (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    id_produto INT NOT NULL,
+    quantidade INT NOT NULL DEFAULT 1,
+    data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uk_carrinho_usuario_produto (id_usuario, id_produto),
+    INDEX idx_carrinho_usuario (id_usuario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+- Uma linha por usuário + produto (o `UNIQUE` garante isso). A loja vem de `produtos.id_loja`.
+- Se o vendedor apagar o produto, o item some da listagem (os SELECTs usam `INNER JOIN produtos`).
+
+### Endpoints (todos POST, todos recebem `id_user`)
+
+| arquivo | recebe | faz |
+|---|---|---|
+| `carrinho_listar.php` | `id_loja` (opcional), `apenas_contagem=1` (opcional) | lista itens + lojas; sem `id_loja` = todas |
+| `carrinho_adicionar.php` | `id_produto`, `quantidade` | soma no que já tem (máx. 99) |
+| `carrinho_alterar.php` | `id_produto`, `quantidade` | troca a quantidade; `0` remove |
+| `carrinho_limpar.php` | `id_loja` (opcional) | esvazia a loja (ou tudo) |
+
+`carrinho_funcoes.php` tem o que eles usam juntos: `validar_usuario()` e `contagem_carrinho()`.
+
+Todos devolvem `dados.contagem`:
+
+```json
+{ "total": 5, "lojas": [ { "id_loja": 3, "quantidade": 4 }, { "id_loja": 4, "quantidade": 1 } ] }
+```
+
+O frontend guarda isso em `carrinho_contagem_<id_user>` só para o número do 🛒 aparecer na hora.
+
+`carrinho_listar.php` devolve:
+
+```json
+{
+  "itens": [ { "id_produto": 5, "id_loja": 3, "nome": "...", "valor": "79.90",
+               "imagem": "uploads/...", "categoria": "Camisetas", "quantidade": 2 } ],
+  "lojas": [ { "id": 3, "nome": "...", "logo": "...", "cor_header": "#...", ... } ],
+  "contagem": { ... }
+}
+```
 
 ---
 
@@ -136,9 +190,10 @@ Em erro, qualquer `resposta(4xx, 'erro', 'mensagem')`: o JS mostra a mensagem.
 
 ## Como o carrinho funciona
 
-- Fica no `localStorage`, um por usuário + loja: chave `carrinho_<id_user>_<id_loja>`.
-- O badge com a quantidade aparece no ícone 🛒 do footer.
-- Ao abrir o carrinho, ele consulta o `produtos_loja.php`, atualiza nome/preço
-  e remove produtos que a loja apagou.
-- O tema (cores/nome/logo) da última visita fica em `tema_loja_<id_loja>`, pra
-  pintar a página na hora (mesma ideia do `loja_comum.js`).
+- Fica na tabela `carrinho` (por usuário), então aparece em qualquer aparelho.
+- Dois jeitos de ver o mesmo carrinho:
+  - `carrinho.html?id_l=X`: dentro da loja, só os itens dela, com as cores dela.
+  - `carrinho_geral.html`: pelo 🛒 da home, todas as lojas separadas; finaliza tudo ou loja por loja.
+- Finalizar = `criar_pedido.php` por loja: vira pedido e sai do carrinho.
+- O tema (cores/nome/logo) da loja fica em `tema_loja_<id_loja>` no navegador,
+  para pintar a página na hora (mesma ideia do `loja_comum.js`).

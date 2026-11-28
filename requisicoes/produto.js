@@ -41,14 +41,25 @@ function INICIAR_PRODUTO() {
         }
 
         const QTD = LER_QTD();
+        const BOTAO = $(this).prop("disabled", true).text("Adicionando...");
 
-        ADICIONAR_AO_CARRINHO(ID_LOJA, PRODUTO_ATUAL, QTD);
+        CARRINHO_ADICIONAR(PRODUTO_ATUAL.id, QTD)
+            .then(function (R) {
 
-        MOSTRAR_AVISO(
-            QTD + (QTD === 1 ? " item adicionado" : " itens adicionados") + " ao carrinho."
-        );
+                MOSTRAR_AVISO(
+                    R.mensagem === "Adicionado ao carrinho."
+                        ? QTD + (QTD === 1 ? " item adicionado" : " itens adicionados") + " ao carrinho."
+                        : R.mensagem
+                );
 
-        $("#qtd").val(1);
+                $("#qtd").val(1);
+            })
+            .catch(function (MENSAGEM) {
+                MOSTRAR_AVISO(MENSAGEM, "erro");
+            })
+            .finally(function () {
+                BOTAO.prop("disabled", false).text("Adicionar ao carrinho");
+            });
     });
 
     CARREGAR_PRODUTOS_LOJA(

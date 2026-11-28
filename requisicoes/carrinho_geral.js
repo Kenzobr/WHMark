@@ -2,13 +2,18 @@
    CARRINHO GERAL (TODAS AS LOJAS) - carrinho_geral.html
    Depende de: requisicoes/api.js, requisicoes/loja_cliente.js
 
-   - Lê os mesmos carrinhos das lojas (carrinho_<id_user>_<id_loja>),
-     então o que é adicionado dentro da loja aparece aqui e vice-versa.
-   - Cada loja vira um pedido separado no api/criar_pedido.php
-     (o banco continua igual: 1 pedido = 1 loja).
+   O carrinho fica no BANCO (tabela carrinho):
+   - api/carrinho_listar.php  (sem id_loja: todas as lojas)
+   - api/carrinho_alterar.php (− / + / digitar / ×)
+   - api/criar_pedido.php     (1 chamada por loja; cada loja vira um pedido)
 ========================================================= */
 
 let FINALIZANDO = false;
+let OCUPADO_GERAL = false;
+
+let ITENS_GERAL = [];   // itens de todas as lojas
+let LOJAS_GERAL = {};   // { "3": { id, nome, logo, cor_* }, ... }
+let ORDEM_LOJAS = [];   // ids na ordem do backend (por nome)
 
 function INICIAR_CARRINHO_GERAL() {
 
@@ -18,25 +23,95 @@ function INICIAR_CARRINHO_GERAL() {
         return;
     }
 
-    RENDER_CARRINHO_GERAL();
+    $("#cg_lojas").empty().append(
+        $("<div>").addClass("estado-vazio").append($("<p>").text("Carregando carrinho..."))
+    );
 
     $("#cg_form").on("submit", function (EVENTO) {
 
         EVENTO.preventDefault();
 
-        FINALIZAR_LOJAS(LISTAR_CARRINHOS().map(function (C) { return C.id_loja; }));
+        FINALIZAR_LOJAS(IDS_COM_ITENS());
     });
 
     CARREGAR_FORMAS_PAGAMENTO($("#cg_pagamento"));
 
-    SINCRONIZAR_TODAS();
+    RECARREGAR_GERAL();
 }
 
-/* ===================== DADOS DA LOJA ===================== */
+/* ===================== CARREGAR DO BANCO ===================== */
+
+function RECARREGAR_GERAL() {
+
+    return CARRINHO_LISTAR()
+        .then(function (DADOS) {
+
+            ITENS_GERAL = DADOS.itens;
+            LOJAS_GERAL = {};
+            ORDEM_LOJAS = [];
+
+            DADOS.lojas.forEach(function (L) {
+
+                LOJAS_GERAL[String(L.id)] = L;
+                ORDEM_LOJAS.push(String(L.id));
+
+                // Guarda o tema: ao entrar na loja ela já abre com as cores
+                SALVAR_TEMA_LOJA(L);
+            });
+
+            RENDER_CARRINHO_GERAL();
+        })
+        .catch(function (MENSAGEM) {
+
+            $("#cg_layout").addClass("vazio");
+            $("#cg_subtitulo").text("");
+
+            $("#cg_lojas").empty().append(
+                HTML_VAZIO(MENSAGEM, "Voltar para o início", "index_user.html")
+            );
+        });
+}
+
+function EXECUTAR_GERAL(PROMESSA) {
+
+    OCUPADO_GERAL = true;
+
+    $("#cg_lojas").addClass("ocupado");
+
+    return PROMESSA
+        .catch(function (MENSAGEM) {
+            MOSTRAR_AVISO(MENSAGEM, "erro");
+        })
+        .then(RECARREGAR_GERAL)
+        .finally(function () {
+
+            OCUPADO_GERAL = false;
+
+            $("#cg_lojas").removeClass("ocupado");
+        });
+}
+
+/* ===================== DADOS ===================== */
+
+function ITENS_DA_LOJA(ID_LOJA) {
+
+    return ITENS_GERAL.filter(function (I) {
+        return String(I.id_loja) === String(ID_LOJA);
+    });
+}
+
+function IDS_COM_ITENS() {
+
+    return ORDEM_LOJAS.filter(function (ID) {
+        return ITENS_DA_LOJA(ID).length > 0;
+    });
+}
 
 function INFO_LOJA(ID_LOJA) {
 
-    return GET_TEMA_SALVO(ID_LOJA) || { id: ID_LOJA, nome: "Loja #" + ID_LOJA };
+    return LOJAS_GERAL[String(ID_LOJA)] ||
+        GET_TEMA_SALVO(ID_LOJA) ||
+        { id: ID_LOJA, nome: "Loja #" + ID_LOJA };
 }
 
 function COR_OU(VALOR, PADRAO) {
@@ -44,82 +119,15 @@ function COR_OU(VALOR, PADRAO) {
     return COR_HEX.test(VALOR || "") ? VALOR : PADRAO;
 }
 
-/* ===================== SINCRONIZAR PREÇOS ===================== */
-
-/* Uma consulta por loja: atualiza nome/preço/foto e tira o que sumiu */
-function SINCRONIZAR_TODAS() {
-
-    LISTAR_CARRINHOS().forEach(function (CARRINHO) {
-
-        const ID_LOJA = CARRINHO.id_loja;
-
-        CARREGAR_PRODUTOS_LOJA(
-
-            ID_LOJA,
-
-            function (DADOS) {
-
-                const POR_ID = {};
-
-                DADOS.produtos.forEach(function (P) {
-                    POR_ID[String(P.id)] = P;
-                });
-
-                const REMOVIDOS = [];
-
-                const ATUALIZADOS = GET_CARRINHO(ID_LOJA).filter(function (I) {
-
-                    const P = POR_ID[String(I.id)];
-
-                    if (!P) {
-
-                        REMOVIDOS.push(I.nome);
-
-                        return false;
-                    }
-
-                    I.nome = P.nome;
-                    I.valor = Number(P.valor);
-                    I.imagem = P.imagem || "";
-                    I.categoria = P.categoria || "";
-
-                    return true;
-                });
-
-                SALVAR_CARRINHO(ID_LOJA, ATUALIZADOS);
-
-                if (!FINALIZANDO) {
-                    RENDER_CARRINHO_GERAL();
-                }
-
-                if (REMOVIDOS.length) {
-
-                    MOSTRAR_AVISO(
-                        "Removido (indisponível): " + REMOVIDOS.join(", "),
-                        "erro"
-                    );
-
-                }
-            },
-
-            function () {
-                // Sem conexão com essa loja: mantém o que está salvo
-            },
-
-            true // não pinta a página com as cores da loja
-        );
-    });
-}
-
 /* ===================== RENDER ===================== */
 
 function RENDER_CARRINHO_GERAL() {
 
-    const CARRINHOS = LISTAR_CARRINHOS();
+    const IDS = IDS_COM_ITENS();
     const LISTA = $("#cg_lojas").empty();
     const RESUMO = $("#cg_resumo_lojas").empty();
 
-    if (!CARRINHOS.length) {
+    if (!IDS.length) {
 
         $("#cg_layout").addClass("vazio");
         $("#cg_subtitulo").text("Seu carrinho está vazio.");
@@ -140,38 +148,37 @@ function RENDER_CARRINHO_GERAL() {
     $("#cg_layout").removeClass("vazio");
 
     let TOTAL_GERAL = 0;
-    let ITENS_GERAL = 0;
+    let QTD_GERAL = 0;
 
-    CARRINHOS.forEach(function (C) {
+    IDS.forEach(function (ID_LOJA) {
 
-        const LOJA = INFO_LOJA(C.id_loja);
-        const SUBTOTAL = TOTAL_CARRINHO(C.itens);
+        const LOJA = INFO_LOJA(ID_LOJA);
+        const ITENS = ITENS_DA_LOJA(ID_LOJA);
+        const SUBTOTAL = TOTAL_CARRINHO(ITENS);
 
         TOTAL_GERAL += SUBTOTAL;
-        ITENS_GERAL += TOTAL_ITENS(C.itens);
+        QTD_GERAL += TOTAL_ITENS(ITENS);
 
-        LISTA.append(CRIAR_BLOCO_LOJA(C.id_loja, LOJA, C.itens));
+        LISTA.append(CRIAR_BLOCO_LOJA(ID_LOJA, LOJA, ITENS));
 
         RESUMO.append(
             $("<div>").addClass("cg-resumo-linha").append(
-                $("<span>").text(LOJA.nome || ("Loja #" + C.id_loja)),
+                $("<span>").text(LOJA.nome || ("Loja #" + ID_LOJA)),
                 $("<span>").text(FORMATAR_PRECO(SUBTOTAL))
             )
         );
     });
 
-    const QTD_LOJAS = CARRINHOS.length;
-
     $("#cg_subtitulo").text(
-        (ITENS_GERAL === 1 ? "1 item" : ITENS_GERAL + " itens") +
+        (QTD_GERAL === 1 ? "1 item" : QTD_GERAL + " itens") +
         " de " +
-        (QTD_LOJAS === 1 ? "1 loja" : QTD_LOJAS + " lojas") + "."
+        (IDS.length === 1 ? "1 loja" : IDS.length + " lojas") + "."
     );
 
     $("#cg_total").text(FORMATAR_PRECO(TOTAL_GERAL));
 
     $("#cg_finalizar_tudo")
-        .text(QTD_LOJAS === 1 ? "Finalizar pedido" : "Finalizar tudo (" + QTD_LOJAS + " lojas)")
+        .text(IDS.length === 1 ? "Finalizar pedido" : "Finalizar tudo (" + IDS.length + " lojas)")
         .prop("disabled", FINALIZANDO);
 }
 
@@ -243,7 +250,8 @@ function CRIAR_BLOCO_LOJA(ID_LOJA, LOJA, ITENS) {
 
 function CRIAR_ITEM_GERAL(ID_LOJA, I) {
 
-    const LINK = LINK_PRODUTO(ID_LOJA, I.id);
+    const LINK = LINK_PRODUTO(ID_LOJA, I.id_produto);
+    const QTD = Number(I.quantidade);
 
     const IMAGEM = I.imagem
         ? $("<img>").addClass("cg-item-img").attr({ src: URL_IMAGEM(I.imagem), alt: I.nome })
@@ -251,9 +259,9 @@ function CRIAR_ITEM_GERAL(ID_LOJA, I) {
 
     const INPUT = $("<input>")
         .attr({ type: "number", min: 1, max: QTD_MAXIMA, inputmode: "numeric", "aria-label": "Quantidade" })
-        .val(I.qtd)
+        .val(QTD)
         .on("change", function () {
-            MUDAR_QTD_GERAL(ID_LOJA, I.id, parseInt($(this).val(), 10) || 1);
+            MUDAR_QTD_GERAL(I.id_produto, Math.max(1, parseInt($(this).val(), 10) || 1));
         });
 
     return $("<article>").addClass("cg-item").append(
@@ -268,12 +276,12 @@ function CRIAR_ITEM_GERAL(ID_LOJA, I) {
         $("<div>").addClass("cg-item-acoes").append(
             $("<div>").addClass("cg-qtd").append(
                 $("<button>").attr({ type: "button", "aria-label": "Diminuir" }).text("−")
-                    .on("click", function () { MUDAR_QTD_GERAL(ID_LOJA, I.id, I.qtd - 1); }),
+                    .on("click", function () { MUDAR_QTD_GERAL(I.id_produto, QTD - 1); }),
                 INPUT,
                 $("<button>").attr({ type: "button", "aria-label": "Aumentar" }).text("+")
-                    .on("click", function () { MUDAR_QTD_GERAL(ID_LOJA, I.id, I.qtd + 1); })
+                    .on("click", function () { MUDAR_QTD_GERAL(I.id_produto, QTD + 1); })
             ),
-            $("<strong>").text(FORMATAR_PRECO(I.valor * I.qtd))
+            $("<strong>").text(FORMATAR_PRECO(I.valor * QTD))
         ),
 
         $("<button>")
@@ -281,25 +289,27 @@ function CRIAR_ITEM_GERAL(ID_LOJA, I) {
             .addClass("cg-remover")
             .text("×")
             .on("click", function () {
-                REMOVER_DO_CARRINHO(ID_LOJA, I.id);
-                RENDER_CARRINHO_GERAL();
+                MUDAR_QTD_GERAL(I.id_produto, 0);
             })
     );
 }
 
-function MUDAR_QTD_GERAL(ID_LOJA, ID_PRODUTO, QTD) {
+function MUDAR_QTD_GERAL(ID_PRODUTO, QTD) {
 
-    ALTERAR_QTD_CARRINHO(ID_LOJA, ID_PRODUTO, QTD);
-    RENDER_CARRINHO_GERAL();
+    if (OCUPADO_GERAL || FINALIZANDO) {
+        return;
+    }
+
+    EXECUTAR_GERAL(CARRINHO_ALTERAR(ID_PRODUTO, QTD));
 }
 
 /* ===================== FINALIZAR ===================== */
 
-/* Envia um pedido por loja, uma de cada vez.
-   As que deram certo saem do carrinho; as que falharam continuam. */
+/* Um pedido por loja, uma de cada vez.
+   O backend tira do carrinho as que deram certo; as que falharam continuam. */
 async function FINALIZAR_LOJAS(IDS_LOJAS) {
 
-    if (FINALIZANDO || !IDS_LOJAS.length) {
+    if (FINALIZANDO || OCUPADO_GERAL || !IDS_LOJAS.length) {
         return;
     }
 
@@ -325,12 +335,7 @@ async function FINALIZAR_LOJAS(IDS_LOJAS) {
     for (let N = 0; N < IDS_LOJAS.length; N++) {
 
         const ID_LOJA = IDS_LOJAS[N];
-        const ITENS = GET_CARRINHO(ID_LOJA);
         const LOJA = INFO_LOJA(ID_LOJA);
-
-        if (!ITENS.length) {
-            continue;
-        }
 
         MENSAGEM.text(
             "Enviando pedido " + (N + 1) + " de " + IDS_LOJAS.length +
@@ -340,16 +345,9 @@ async function FINALIZAR_LOJAS(IDS_LOJAS) {
         const RESPOSTA = await ENVIAR_PEDIDO_PROMISE({
             id_user: USUARIO.id,
             id_loja: ID_LOJA,
-            itens: JSON.stringify(ITENS.map(function (I) {
-                return { id_produto: Number(I.id), quantidade: Number(I.qtd) };
-            })),
             id_forma_de_pagamento: PAGAMENTO,
             observacao: OBSERVACAO
         });
-
-        if (RESPOSTA.ok) {
-            LIMPAR_CARRINHO(ID_LOJA);
-        }
 
         RESULTADOS.push({ id_loja: ID_LOJA, loja: LOJA, resposta: RESPOSTA });
     }
@@ -358,7 +356,8 @@ async function FINALIZAR_LOJAS(IDS_LOJAS) {
     MENSAGEM.text("");
 
     RENDER_RESULTADO(RESULTADOS);
-    RENDER_CARRINHO_GERAL();
+
+    await RECARREGAR_GERAL();
 
     window.scrollTo(0, 0);
 }

@@ -1,5 +1,6 @@
-/* Soma os itens de todos os carrinhos do usuário (todas as lojas)
-   e mostra no ícone 🛒 do footer. Não depende de jQuery. */
+/* Número do 🛒 no footer da home (todas as lojas).
+   O carrinho fica no banco; aqui usamos a contagem guardada
+   (carrinho_contagem_<id_user>) e depois conferimos no backend. */
 function ATUALIZAR_BADGE_GERAL() {
 
     const BADGE = document.querySelector("#footer .carrinho-badge-geral");
@@ -16,30 +17,71 @@ function ATUALIZAR_BADGE_GERAL() {
 
         if (USUARIO && USUARIO.id) {
 
-            const PREFIXO = "carrinho_" + USUARIO.id + "_";
+            const CONTAGEM = JSON.parse(
+                localStorage.getItem("carrinho_contagem_" + USUARIO.id) || "null"
+            );
 
-            for (let I = 0; I < localStorage.length; I++) {
-
-                const CHAVE = localStorage.key(I);
-
-                if (!CHAVE || CHAVE.indexOf(PREFIXO) !== 0) {
-                    continue;
-                }
-
-                const ITENS = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-
-                if (Array.isArray(ITENS)) {
-                    ITENS.forEach(function (ITEM) {
-                        TOTAL += Number(ITEM.qtd) || 0;
-                    });
-                }
-            }
+            TOTAL = CONTAGEM ? Number(CONTAGEM.total) || 0 : 0;
         }
 
     } catch (ERRO) { }
 
     BADGE.textContent = TOTAL > 99 ? "99+" : TOTAL;
     BADGE.classList.toggle("visivel", TOTAL > 0);
+}
+
+/* Pergunta ao backend quantos itens tem no carrinho (sem jQuery) */
+function BUSCAR_CONTAGEM_GERAL() {
+
+    try {
+
+        const USUARIO = JSON.parse(localStorage.getItem("usuario") || "null");
+
+        if (!USUARIO || !USUARIO.id) {
+            return;
+        }
+
+        // API() vem do requisicoes/api.js. Na index_user ele é carregado depois
+        // do footer.js: se ainda não existe, tenta de novo quando a página terminar.
+        if (typeof API !== "function") {
+
+            if (document.readyState !== "complete") {
+                window.addEventListener("load", BUSCAR_CONTAGEM_GERAL, { once: true });
+            }
+
+            return;
+        }
+
+        const FORM = new FormData();
+
+        FORM.append("id_user", USUARIO.id);
+        FORM.append("apenas_contagem", "1");
+
+        fetch(API("api/carrinho_listar.php"), { method: "POST", body: FORM })
+            .then(RESPOSTA => RESPOSTA.json())
+            .then(RESPOSTA => {
+
+                if (RESPOSTA.status !== "sucesso" || !RESPOSTA.dados || !RESPOSTA.dados.contagem) {
+                    return;
+                }
+
+                const C = RESPOSTA.dados.contagem;
+                const LOJAS = {};
+
+                (C.lojas || []).forEach(L => {
+                    LOJAS[String(L.id_loja)] = Number(L.quantidade) || 0;
+                });
+
+                localStorage.setItem("carrinho_contagem_" + USUARIO.id, JSON.stringify({
+                    total: Number(C.total) || 0,
+                    lojas: LOJAS
+                }));
+
+                ATUALIZAR_BADGE_GERAL();
+            })
+            .catch(() => { });
+
+    } catch (ERRO) { }
 }
 
 fetch("footer.html")
@@ -66,6 +108,7 @@ fetch("footer.html")
         }
 
         ATUALIZAR_BADGE_GERAL();
+        BUSCAR_CONTAGEM_GERAL();
 
     })
     .catch(error => {

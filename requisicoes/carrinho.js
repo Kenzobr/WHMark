@@ -2,11 +2,15 @@
    CARRINHO DA LOJA (CLIENTE) - carrinho.html?id_l=1
    Depende de: requisicoes/api.js, requisicoes/loja_cliente.js
 
-   - Mostra o carrinho salvo no localStorage na hora.
-   - Depois consulta api/produtos_loja.php para atualizar nome/preço
-     e tirar itens que a loja removeu.
-   - Finaliza com POST em api/criar_pedido.php.
+   O carrinho fica no BANCO (tabela carrinho):
+   - api/carrinho_listar.php   (com id_loja: só os itens desta loja)
+   - api/carrinho_alterar.php  (− / + / digitar / ×)
+   - api/carrinho_limpar.php   ("Esvaziar carrinho")
+   - api/criar_pedido.php      (vira pedido e sai do carrinho)
 ========================================================= */
+
+let ITENS_CARRINHO = [];
+let OCUPADO = false;
 
 function INICIAR_CARRINHO() {
 
@@ -25,28 +29,27 @@ function INICIAR_CARRINHO() {
         return;
     }
 
-    const LINK_PRODUTOS = "produtos.html?id_l=" + encodeURIComponent(ID_LOJA);
-
     RENDER_HEADER_LOJA(GET_TEMA_SALVO(ID_LOJA), "Carrinho", true);
     RENDER_FOOTER_LOJA(ID_LOJA, "carrinho");
 
-    $("#continuar_comprando").attr("href", LINK_PRODUTOS);
+    $("#continuar_comprando").attr("href", "produtos.html?id_l=" + encodeURIComponent(ID_LOJA));
     $("#sucesso_voltar").attr("href", "loja_dados.html?id_l=" + encodeURIComponent(ID_LOJA));
 
-    RENDER_CARRINHO(ID_LOJA);
+    $("#carrinho_itens").empty().append(
+        $("<div>").addClass("estado-vazio").append($("<p>").text("Carregando carrinho..."))
+    );
 
     $("#btn_limpar").on("click", function () {
 
-        if (!GET_CARRINHO(ID_LOJA).length) {
+        if (!ITENS_CARRINHO.length || OCUPADO) {
             return;
         }
 
-        if (confirm("Remover todos os itens do carrinho?")) {
-
-            LIMPAR_CARRINHO(ID_LOJA);
-            RENDER_CARRINHO(ID_LOJA);
-
+        if (!confirm("Remover todos os itens do carrinho desta loja?")) {
+            return;
         }
+
+        EXECUTAR(CARRINHO_LIMPAR(ID_LOJA), ID_LOJA);
     });
 
     $("#form_pedido").on("submit", function (EVENTO) {
@@ -58,100 +61,84 @@ function INICIAR_CARRINHO() {
 
     CARREGAR_FORMAS_PAGAMENTO($("#forma_pagamento"));
 
-    SINCRONIZAR_CARRINHO(ID_LOJA);
+    RECARREGAR(ID_LOJA);
 }
 
-/* ===================== SINCRONIZAR COM A LOJA ===================== */
+/* ===================== CARREGAR DO BANCO ===================== */
 
-function SINCRONIZAR_CARRINHO(ID_LOJA) {
+function RECARREGAR(ID_LOJA) {
 
-    CARREGAR_PRODUTOS_LOJA(
+    return CARRINHO_LISTAR(ID_LOJA)
+        .then(function (DADOS) {
 
-        ID_LOJA,
-
-        function (DADOS) {
-
-            RENDER_HEADER_LOJA(DADOS.loja, "Carrinho", true);
-
-            const POR_ID = {};
-
-            DADOS.produtos.forEach(function (P) {
-                POR_ID[String(P.id)] = P;
+            const LOJA = DADOS.lojas.find(function (L) {
+                return String(L.id) === String(ID_LOJA);
             });
 
-            const ITENS = GET_CARRINHO(ID_LOJA);
-            const REMOVIDOS = [];
-            let MUDOU_PRECO = false;
+            if (LOJA) {
 
-            const ATUALIZADOS = ITENS.filter(function (I) {
-
-                const P = POR_ID[String(I.id)];
-
-                if (!P) {
-
-                    REMOVIDOS.push(I.nome);
-
-                    return false;
-                }
-
-                if (Number(P.valor) !== Number(I.valor)) {
-                    MUDOU_PRECO = true;
-                }
-
-                I.nome = P.nome;
-                I.valor = Number(P.valor);
-                I.imagem = P.imagem || "";
-                I.categoria = P.categoria || "";
-
-                return true;
-            });
-
-            SALVAR_CARRINHO(ID_LOJA, ATUALIZADOS);
-            RENDER_CARRINHO(ID_LOJA);
-
-            if (REMOVIDOS.length) {
-
-                MOSTRAR_AVISO(
-                    "Removido do carrinho (indisponível): " + REMOVIDOS.join(", "),
-                    "erro"
-                );
-
-            } else if (MUDOU_PRECO) {
-
-                MOSTRAR_AVISO("Alguns preços foram atualizados pela loja.");
+                APLICAR_TEMA_LOJA(LOJA);
+                SALVAR_TEMA_LOJA(LOJA);
+                RENDER_HEADER_LOJA(LOJA, "Carrinho", true);
 
             }
-        },
 
-        function (MENSAGEM) {
+            ITENS_CARRINHO = DADOS.itens;
 
-            // Continua mostrando o que tem salvo; só avisa
+            RENDER_CARRINHO(ID_LOJA);
+        })
+        .catch(function (MENSAGEM) {
+
+            $("#carrinho_itens").empty().append(
+                HTML_VAZIO(MENSAGEM, "Voltar para o início", "index_user.html")
+            );
+
+            $("#carrinho_layout").addClass("vazio");
+        });
+}
+
+/* Roda uma alteração (alterar / remover / limpar) e recarrega a lista */
+function EXECUTAR(PROMESSA, ID_LOJA) {
+
+    OCUPADO = true;
+
+    $("#carrinho_itens").addClass("ocupado");
+
+    return PROMESSA
+        .catch(function (MENSAGEM) {
             MOSTRAR_AVISO(MENSAGEM, "erro");
-        }
-    );
+        })
+        .then(function () {
+            return RECARREGAR(ID_LOJA);
+        })
+        .finally(function () {
+
+            OCUPADO = false;
+
+            $("#carrinho_itens").removeClass("ocupado");
+        });
 }
 
 /* ===================== RENDER ===================== */
 
 function RENDER_CARRINHO(ID_LOJA) {
 
-    const ITENS = GET_CARRINHO(ID_LOJA);
     const LISTA = $("#carrinho_itens").empty();
 
-    if (!ITENS.length) {
+    if (!ITENS_CARRINHO.length) {
 
         $("#carrinho_layout").addClass("vazio");
         $("#carrinho_subtitulo").text("Seu carrinho está vazio.");
 
         LISTA.append(
             HTML_VAZIO(
-                "Você ainda não adicionou nenhum produto.",
+                "Você ainda não adicionou nenhum produto desta loja.",
                 "Ver produtos",
                 "produtos.html?id_l=" + encodeURIComponent(ID_LOJA)
             )
         );
 
-        ATUALIZAR_RESUMO(ITENS);
+        ATUALIZAR_RESUMO();
 
         return;
     }
@@ -159,16 +146,17 @@ function RENDER_CARRINHO(ID_LOJA) {
     $("#carrinho_layout").removeClass("vazio");
     $("#carrinho_subtitulo").text("Revise os itens antes de finalizar.");
 
-    ITENS.forEach(function (I) {
+    ITENS_CARRINHO.forEach(function (I) {
         LISTA.append(CRIAR_ITEM_CARRINHO(ID_LOJA, I));
     });
 
-    ATUALIZAR_RESUMO(ITENS);
+    ATUALIZAR_RESUMO();
 }
 
 function CRIAR_ITEM_CARRINHO(ID_LOJA, I) {
 
-    const LINK = LINK_PRODUTO(ID_LOJA, I.id);
+    const LINK = LINK_PRODUTO(ID_LOJA, I.id_produto);
+    const QTD = Number(I.quantidade);
 
     const IMAGEM = I.imagem
         ? $("<img>").addClass("item-img").attr({ src: URL_IMAGEM(I.imagem), alt: I.nome })
@@ -176,17 +164,17 @@ function CRIAR_ITEM_CARRINHO(ID_LOJA, I) {
 
     const INPUT = $("<input>")
         .attr({ type: "number", min: 1, max: QTD_MAXIMA, inputmode: "numeric", "aria-label": "Quantidade" })
-        .val(I.qtd)
+        .val(QTD)
         .on("change", function () {
-            MUDAR_QTD(ID_LOJA, I.id, parseInt($(this).val(), 10) || 1);
+            MUDAR_QTD(ID_LOJA, I.id_produto, Math.max(1, parseInt($(this).val(), 10) || 1));
         });
 
     const CONTROLE = $("<div>").addClass("qtd-controle pequeno").append(
         $("<button>").attr({ type: "button", "aria-label": "Diminuir" }).text("−")
-            .on("click", function () { MUDAR_QTD(ID_LOJA, I.id, I.qtd - 1); }),
+            .on("click", function () { MUDAR_QTD(ID_LOJA, I.id_produto, QTD - 1); }),
         INPUT,
         $("<button>").attr({ type: "button", "aria-label": "Aumentar" }).text("+")
-            .on("click", function () { MUDAR_QTD(ID_LOJA, I.id, I.qtd + 1); })
+            .on("click", function () { MUDAR_QTD(ID_LOJA, I.id_produto, QTD + 1); })
     );
 
     return $("<article>").addClass("carrinho-item").append(
@@ -201,7 +189,7 @@ function CRIAR_ITEM_CARRINHO(ID_LOJA, I) {
 
         $("<div>").addClass("item-acoes").append(
             CONTROLE,
-            $("<strong>").addClass("item-subtotal").text(FORMATAR_PRECO(I.valor * I.qtd))
+            $("<strong>").addClass("item-subtotal").text(FORMATAR_PRECO(I.valor * QTD))
         ),
 
         $("<button>")
@@ -209,25 +197,25 @@ function CRIAR_ITEM_CARRINHO(ID_LOJA, I) {
             .addClass("item-remover")
             .text("×")
             .on("click", function () {
-
-                REMOVER_DO_CARRINHO(ID_LOJA, I.id);
-                RENDER_CARRINHO(ID_LOJA);
-
+                MUDAR_QTD(ID_LOJA, I.id_produto, 0);
             })
     );
 }
 
-/* Quantidade 0 (botão −) remove o item */
+/* Quantidade 0 (botão − no 1 ou ×) remove o item */
 function MUDAR_QTD(ID_LOJA, ID_PRODUTO, QTD) {
 
-    ALTERAR_QTD_CARRINHO(ID_LOJA, ID_PRODUTO, QTD);
-    RENDER_CARRINHO(ID_LOJA);
+    if (OCUPADO) {
+        return;
+    }
+
+    EXECUTAR(CARRINHO_ALTERAR(ID_PRODUTO, QTD), ID_LOJA);
 }
 
-function ATUALIZAR_RESUMO(ITENS) {
+function ATUALIZAR_RESUMO() {
 
-    const QTD = TOTAL_ITENS(ITENS);
-    const TOTAL = TOTAL_CARRINHO(ITENS);
+    const QTD = TOTAL_ITENS(ITENS_CARRINHO);
+    const TOTAL = TOTAL_CARRINHO(ITENS_CARRINHO);
 
     $("#resumo_qtd").text(QTD === 1 ? "1 item" : QTD + " itens");
     $("#resumo_subtotal").text(FORMATAR_PRECO(TOTAL));
@@ -241,11 +229,10 @@ function ATUALIZAR_RESUMO(ITENS) {
 function FINALIZAR_PEDIDO(ID_LOJA) {
 
     const USUARIO = GET_USUARIO();
-    const ITENS = GET_CARRINHO(ID_LOJA);
     const BOTAO = $("#btn_finalizar");
     const CARREGAR = $("#carregar_pedido");
 
-    if (!ITENS.length) {
+    if (!ITENS_CARRINHO.length || OCUPADO) {
         return;
     }
 
@@ -256,22 +243,19 @@ function FINALIZAR_PEDIDO(ID_LOJA) {
         return;
     }
 
-    // Só ids e quantidades: o preço é calculado no backend
-    const ITENS_ENVIO = ITENS.map(function (I) {
-        return { id_produto: Number(I.id), quantidade: Number(I.qtd) };
-    });
-
+    // Os itens o backend pega da tabela carrinho
     ENVIAR_PEDIDO(
 
         {
             id_user: USUARIO.id,
             id_loja: ID_LOJA,
-            itens: JSON.stringify(ITENS_ENVIO),
             id_forma_de_pagamento: $("#forma_pagamento").val(),
             observacao: $("#observacao").val().trim()
         },
 
         function () {
+
+            OCUPADO = true;
 
             CARREGAR.removeClass("erro").text("Enviando seu pedido...");
             BOTAO.prop("disabled", true);
@@ -279,7 +263,8 @@ function FINALIZAR_PEDIDO(ID_LOJA) {
 
         function (DADOS, MENSAGEM) {
 
-            LIMPAR_CARRINHO(ID_LOJA);
+            OCUPADO = false;
+            ITENS_CARRINHO = [];
 
             const PARTES = [];
 
@@ -305,8 +290,13 @@ function FINALIZAR_PEDIDO(ID_LOJA) {
 
         function (MENSAGEM) {
 
+            OCUPADO = false;
+
             CARREGAR.addClass("erro").text(MENSAGEM);
             BOTAO.prop("disabled", false);
+
+            // Pode ter mudado algo (produto removido etc.): mostra o que está no banco
+            RECARREGAR(ID_LOJA);
         }
     );
 }

@@ -6,6 +6,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 
 require_once("conexao.php");
+require_once("carrinho_funcoes.php");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -19,15 +20,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 /*
  * Usado por: carrinho.html (1 loja) e carrinho_geral.html (1 chamada por loja)
  *
- * Recebe só id_produto + quantidade. Nome e preço vêm do BANCO,
- * nunca do navegador (senão dá para alterar o preço pelo F12).
+ * Os itens vêm da tabela CARRINHO do usuário (só os produtos dessa loja).
+ * Nome e preço vêm do BANCO, nunca do navegador.
+ * Depois de criar o pedido, esses itens saem do carrinho (mesma transação).
  */
 
 /* CONFIRA: mesma tabela do formas_pagamento.php */
-$TABELA_FORMAS = 'formas_pagamento';
+$TABELA_FORMAS = 'formas_pagamentos';
 
-$QTD_MAXIMA       = 99;   // por produto
-$MAX_ITENS        = 100;  // produtos diferentes por pedido
 $STATUS_INICIAL   = 'pendente';
 
 /* ===================== RECEBER CAMPOS ===================== */
@@ -36,7 +36,6 @@ $id_user    = (int) ($_POST['id_user'] ?? 0);
 $id_loja    = (int) ($_POST['id_loja'] ?? 0);
 $id_forma   = (int) ($_POST['id_forma_de_pagamento'] ?? 0);
 $observacao = trim($_POST['observacao'] ?? '');
-$itens_json = (string) ($_POST['itens'] ?? '');
 
 /* ===================== VALIDAÇÕES BÁSICAS ===================== */
 
@@ -54,44 +53,6 @@ if ($id_forma <= 0) {
 
 if (mb_strlen($observacao) > 500) {
     resposta(400, 'erro', 'A observação deve ter no máximo 500 caracteres.');
-}
-
-/* ===================== ITENS (JSON) ===================== */
-
-$itens = json_decode($itens_json, true);
-
-if (!is_array($itens) || count($itens) === 0) {
-    resposta(400, 'erro', 'O carrinho está vazio.');
-}
-
-/*
- * Junta itens repetidos: [{5,1},{5,2}] vira {5 => 3}
- * $quantidades[id_produto] = quantidade
- */
-$quantidades = [];
-
-foreach ($itens as $item) {
-
-    if (!is_array($item)) {
-        resposta(400, 'erro', 'Itens do carrinho inválidos.');
-    }
-
-    $id_produto = (int) ($item['id_produto'] ?? 0);
-    $quantidade = (int) ($item['quantidade'] ?? 0);
-
-    if ($id_produto <= 0 || $quantidade <= 0) {
-        resposta(400, 'erro', 'Itens do carrinho inválidos.');
-    }
-
-    $quantidades[$id_produto] = ($quantidades[$id_produto] ?? 0) + $quantidade;
-
-    if ($quantidades[$id_produto] > $QTD_MAXIMA) {
-        resposta(400, 'erro', "Quantidade máxima por produto: $QTD_MAXIMA.");
-    }
-}
-
-if (count($quantidades) > $MAX_ITENS) {
-    resposta(400, 'erro', 'Itens demais no pedido.');
 }
 
 /* ===================== USUÁRIO EXISTE? ===================== */
@@ -136,32 +97,40 @@ if (mysqli_num_rows($res_forma) === 0) {
     resposta(400, 'erro', 'Forma de pagamento inválida.');
 }
 
-/* ===================== PRODUTOS (PREÇO DO BANCO) ===================== */
+/* ===================== ITENS DO CARRINHO (PREÇO DO BANCO) ===================== */
 
-// Todos são int (passaram pelo (int) lá em cima), então é seguro no IN
-$lista_ids = implode(',', array_keys($quantidades));
+$sql_itens = "SELECT c.id_produto, c.quantidade, p.nome, p.valor
+              FROM carrinho c
+              INNER JOIN produtos p ON p.id = c.id_produto
+              WHERE c.id_usuario = $id_user
+              AND p.id_loja = $id_loja
+              ORDER BY c.id ASC";
 
-$sql_produtos = "SELECT id, nome, valor
-                 FROM produtos
-                 WHERE id_loja = $id_loja
-                 AND id IN ($lista_ids)";
+$res_itens = mysqli_query($conn, $sql_itens);
 
-$res_produtos = mysqli_query($conn, $sql_produtos);
-
-if (!$res_produtos) {
-    error_log("Erro SQL produtos do pedido: " . mysqli_error($conn));
-    resposta(500, 'erro', 'Erro ao consultar os produtos.');
+if (!$res_itens) {
+    error_log("Erro SQL itens do carrinho: " . mysqli_error($conn));
+    resposta(500, 'erro', 'Erro ao consultar o carrinho.');
 }
 
-$produtos = [];
+$quantidades = [];   // [id_produto => quantidade]
+$produtos    = [];   // [id_produto => ['nome' => ..., 'valor' => ...]]
 
-while ($produto = mysqli_fetch_assoc($res_produtos)) {
-    $produtos[(int) $produto['id']] = $produto;
+while ($item = mysqli_fetch_assoc($res_itens)) {
+
+    $id_produto = (int) $item['id_produto'];
+    $quantidade = (int) $item['quantidade'];
+
+    if ($quantidade <= 0) {
+        continue;
+    }
+
+    $quantidades[$id_produto] = min($quantidade, CARRINHO_QTD_MAXIMA);
+    $produtos[$id_produto]    = $item;
 }
 
-// Algum id não existe ou é de outra loja
-if (count($produtos) !== count($quantidades)) {
-    resposta(400, 'erro', 'Algum produto do carrinho não está mais disponível nesta loja. Atualize o carrinho.');
+if (count($quantidades) === 0) {
+    resposta(400, 'erro', 'Seu carrinho desta loja está vazio.');
 }
 
 /* ===================== CALCULA O TOTAL ===================== */
@@ -192,9 +161,9 @@ mysqli_begin_transaction($conn);
 
 $sql_pedido = "
     INSERT INTO pedidos
-        (id_usuario, id_loja, total, id_forma_de_pagamento, observacao, status, data_cadastro)
+        (id_usuario, id_loja, total, id_forma_pagamento, observacao, status)
     VALUES
-        ($id_user, $id_loja, '$total_sql', $id_forma, $observacao_sql, '$status_sql', NOW())
+        ($id_user, $id_loja, '$total_sql', $id_forma, $observacao_sql, '$status_sql')
 ";
 
 if (!mysqli_query($conn, $sql_pedido)) {
@@ -231,6 +200,24 @@ foreach ($quantidades as $id_produto => $quantidade) {
     }
 }
 
+/* ===================== TIRA DO CARRINHO ===================== */
+
+// Só os produtos que entraram no pedido (todos int)
+$lista_ids = implode(',', array_keys($quantidades));
+
+$sql_limpar = "DELETE FROM carrinho
+               WHERE id_usuario = $id_user
+               AND id_produto IN ($lista_ids)";
+
+if (!mysqli_query($conn, $sql_limpar)) {
+
+    error_log('Erro ao limpar carrinho do pedido: ' . mysqli_error($conn));
+
+    mysqli_rollback($conn);
+
+    resposta(500, 'erro', 'Não foi possível concluir o pedido.');
+}
+
 if (!mysqli_commit($conn)) {
 
     error_log('Erro no commit do pedido: ' . mysqli_error($conn));
@@ -240,9 +227,12 @@ if (!mysqli_commit($conn)) {
     resposta(500, 'erro', 'Não foi possível concluir o pedido.');
 }
 
+$contagem = contagem_carrinho($conn, $id_user);
+
 mysqli_close($conn);
 
 resposta(201, 'sucesso', 'Pedido enviado com sucesso!', [
     'id_pedido' => $id_pedido,
-    'total'     => $total_sql
+    'total'     => $total_sql,
+    'contagem'  => $contagem
 ]);
