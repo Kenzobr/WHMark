@@ -1,0 +1,339 @@
+/* =========================================================
+   PERFIL DO USUÁRIO (CLIENTE) - perfil_usuario.html
+   Carregar DEPOIS de css/style.css (visual WHMARK preto e branco).
+========================================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+.perfil-container {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 28px 0 110px;
+}
+
+
+/* =========================
+   TOPO (avatar + nome)
+========================= */
+
+.perfil-topo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.avatar {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #111;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 64px;
+    text-align: center;
+}
+
+.perfil-identidade {
+    min-width: 0;
+}
+
+.perfil-identidade h2 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.perfil-identidade p {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #666;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   CARTÕES
+========================= */
+
+.perfil-card {
+    margin-bottom: 18px;
+    padding: 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    background-color: #fff;
+}
+
+.perfil-card h2 {
+    margin-bottom: 18px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.opcional {
+    font-size: 12px;
+    font-weight: 400;
+    color: #888;
+}
+
+.perfil-card .input-group:last-of-type {
+    margin-bottom: 0;
+}
+
+.perfil-container .input-group label {
+    font-size: 13px;
+}
+
+.perfil-container .input-group input {
+    border-radius: 10px;
+}
+
+.perfil-container .input-group input[readonly] {
+    background-color: #f2f2f2;
+    color: #666;
+    cursor: default;
+}
+
+.perfil-container .input-group input[readonly]:focus {
+    border-color: #ccc;
+}
+
+.dica {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #777;
+}
+
+
+/* =========================
+   MENSAGENS
+========================= */
+
+.msg {
+    min-height: 0;
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.msg.ok {
+    color: #2a9d55;
+}
+
+.msg.erro {
+    color: #d90429;
+}
+
+
+/* =========================
+   BOTÕES
+   (o "button" padrão do style.css é o preto de largura total)
+========================= */
+
+#btn_salvar {
+    margin-bottom: 26px;
+}
+
+.btn-secundario {
+    background-color: #fff;
+    color: #111;
+    border: 1px solid #ccc;
+}
+
+.btn-secundario:hover {
+    background-color: #f2f2f2;
+}
+
+.btn-perigo {
+    background-color: #d90429;
+    color: #fff;
+}
+
+.btn-perigo:hover {
+    background-color: #b80322;
+}
+
+.btn-perigo:disabled,
+.btn-secundario:disabled,
+#btn_salvar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   MEUS PEDIDOS
+========================= */
+
+.lista-pedidos {
+    display: flex;
+    flex-direction: column;
+}
+
+.vazio-texto {
+    font-size: 14px;
+    color: #777;
+}
+
+.pedido-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.pedido-item:first-child {
+    padding-top: 0;
+}
+
+.pedido-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.pedido-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.pedido-info strong {
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pedido-info small {
+    font-size: 12px;
+    color: #777;
+}
+
+.pedido-lado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.pedido-lado strong {
+    font-size: 15px;
+}
+
+.status {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background-color: #f1f1f1;
+    color: #555;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-pendente {
+    background-color: #fff4e0;
+    color: #a86200;
+}
+
+.status-aceito,
+.status-concluido,
+.status-entregue,
+.status-pago {
+    background-color: #e3f6ea;
+    color: #1f7a43;
+}
+
+.status-cancelado,
+.status-recusado {
+    background-color: #fde8eb;
+    color: #b00020;
+}
+
+
+/* =========================
+   EXCLUIR CONTA
+========================= */
+
+.zona-perigo {
+    border-color: #f3c2ca;
+}
+
+.zona-perigo h2 {
+    color: #b00020;
+}
+
+.zona-perigo .dica {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+#form_excluir {
+    margin-top: 6px;
+}
+
+.confirmar-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.confirmar-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: #d90429;
+}
+
+.botoes-excluir {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.botoes-excluir button {
+    margin-top: 0;
+}
+
+
+/* =========================
+   CELULAR
+========================= */
+
+@media (max-width: 480px) {
+
+    .perfil-container {
+        padding: 20px 0 100px;
+    }
+
+    .avatar {
+        width: 54px;
+        height: 54px;
+        font-size: 24px;
+        line-height: 54px;
+    }
+
+    .perfil-identidade h2 {
+        font-size: 21px;
+    }
+
+    .botoes-excluir {
+        grid-template-columns: 1fr;
+    }
+
+}

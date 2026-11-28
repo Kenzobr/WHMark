@@ -160,11 +160,22 @@ $status_sql = limpar($conn, $STATUS_INICIAL);
 mysqli_begin_transaction($conn);
 
 $sql_pedido = "
-    INSERT INTO pedidos
-        (id_usuario, id_loja, total, id_forma_pagamento, observacao, status)
-    VALUES
-        ($id_user, $id_loja, '$total_sql', $id_forma, $observacao_sql, '$status_sql')
+    INSERT INTO pedidos SET
+        id_usuario = '$id_user',
+        id_loja = '$id_loja',
+        total = $total_sql,
+        id_forma_pagamento = $id_forma,
+        observacao = '$observacao_sql',
+        status = '1'
 ";
+
+
+// $sql_pedido = "
+//     INSERT INTO pedidos
+//         (id_usuario, id_loja, total, id_forma_pagamento, observacao, status)
+//     VALUES
+//         ($id_user, $id_loja, '$total_sql', $id_forma, $observacao_sql, '$status_sql')
+// ";
 
 if (!mysqli_query($conn, $sql_pedido)) {
 

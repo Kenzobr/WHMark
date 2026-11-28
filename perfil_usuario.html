@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WHMARK - Meu perfil</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/perfil_usuario.css">
+
+    <script src="js/logout.js"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="top-header">
+
+        <div class="header-content">
+
+            <h1>WHMARK</h1>
+
+        </div>
+
+    </header>
+
+
+    <main class="perfil-container">
+
+
+        <!-- ===================== CABEÇALHO DO PERFIL ===================== -->
+
+        <section class="perfil-topo">
+
+            <div class="avatar" id="avatar">?</div>
+
+            <div class="perfil-identidade">
+                <h2 id="p_nome_titulo">Carregando...</h2>
+                <p id="p_email_titulo"></p>
+            </div>
+
+        </section>
+
+
+        <!-- ===================== DADOS + SENHA ===================== -->
+
+        <form class="login-form" id="form_perfil" autocomplete="off">
+
+            <div class="perfil-card">
+
+                <h2>Meus dados</h2>
+
+                <div class="input-group">
+                    <label for="p_nome">Nome</label>
+                    <input type="text" id="p_nome" readonly>
+                </div>
+
+                <div class="input-group">
+                    <label for="p_email">E-mail</label>
+                    <input type="email" id="p_email" readonly>
+                </div>
+
+                <div class="input-group">
+                    <label for="p_telefone">Telefone</label>
+                    <input type="tel" id="p_telefone" name="telefone" maxlength="15"
+                        placeholder="(00) 00000-0000" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="p_documento">CPF ou CNPJ <span class="opcional">(opcional)</span></label>
+                    <input type="text" id="p_documento" name="documento" maxlength="18"
+                        placeholder="000.000.000-00" inputmode="numeric">
+                </div>
+
+                <p class="dica">Nome e e-mail não podem ser alterados. O documento fica criptografado no banco de dados.</p>
+
+            </div>
+
+
+            <div class="perfil-card">
+
+                <h2>Alterar senha <span class="opcional">(opcional)</span></h2>
+
+                <div class="input-group">
+                    <label for="p_senha_atual">Senha atual</label>
+                    <input type="password" id="p_senha_atual" name="senha_atual" autocomplete="current-password">
+                </div>
+
+                <div class="input-group">
+                    <label for="p_nova_senha">Nova senha</label>
+                    <input type="password" id="p_nova_senha" name="nova_senha" autocomplete="new-password"
+                        placeholder="Mínimo de 6 caracteres">
+                </div>
+
+                <div class="input-group">
+                    <label for="p_confirmacao">Confirmar nova senha</label>
+                    <input type="password" id="p_confirmacao" name="confirmacao" autocomplete="new-password">
+                </div>
+
+                <p class="dica">Deixe em branco para manter a senha atual.</p>
+
+            </div>
+
+
+            <div class="msg" id="msgPerfil"></div>
+
+            <button type="submit" id="btn_salvar">Salvar perfil</button>
+
+        </form>
+
+
+        <!-- ===================== MEUS PEDIDOS ===================== -->
+
+        <section class="perfil-card">
+
+            <h2>Meus pedidos</h2>
+
+            <div class="lista-pedidos" id="lista_pedidos">
+                <p class="vazio-texto">Carregando...</p>
+            </div>
+
+        </section>
+
+
+        <!-- ===================== CONTA ===================== -->
+
+        <section class="perfil-card">
+
+            <h2>Conta</h2>
+
+            <button type="button" class="btn-secundario" onclick="SAIR()">Sair da conta</button>
+
+        </section>
+
+
+        <section class="perfil-card zona-perigo">
+
+            <h2>Excluir conta</h2>
+
+            <p class="dica">
+                Sua conta e o seu carrinho serão apagados. Essa ação não pode ser desfeita.
+            </p>
+
+            <button type="button" class="btn-perigo" id="btn_abrir_excluir">Excluir minha conta</button>
+
+            <form id="form_excluir" hidden>
+
+                <div class="input-group">
+                    <label for="e_senha">Digite sua senha para confirmar</label>
+                    <input type="password" id="e_senha" name="senha" autocomplete="current-password" required>
+                </div>
+
+                <label class="confirmar-check">
+                    <input type="checkbox" id="e_confirmo" required>
+                    Entendo que não dá para desfazer.
+                </label>
+
+                <div class="msg" id="msgExcluir"></div>
+
+                <div class="botoes-excluir">
+                    <button type="button" class="btn-secundario" id="btn_cancelar_excluir">Cancelar</button>
+                    <button type="submit" class="btn-perigo" id="btn_excluir">Excluir definitivamente</button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <div id="footer"></div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/api.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="requisicoes/perfil_usuario.js"></script>
+
+</body>
+
+</html>
