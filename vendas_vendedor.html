@@ -35,14 +35,15 @@
 
         <section class="resumo">
 
-            <button type="button" class="resumo-card destaque" data-filtro="pendente">
+            <!-- data-filtro = status (1 aguardando, 2 em andamento, 3 concluído, 4 cancelado) -->
+            <button type="button" class="resumo-card destaque" data-filtro="1">
                 <span>Novos</span>
-                <strong id="r_pendente">0</strong>
+                <strong id="r_aguardando">0</strong>
             </button>
 
-            <button type="button" class="resumo-card" data-filtro="aceito">
-                <span>Em preparo</span>
-                <strong id="r_aceito">0</strong>
+            <button type="button" class="resumo-card" data-filtro="2">
+                <span>Em andamento</span>
+                <strong id="r_andamento">0</strong>
             </button>
 
             <div class="resumo-card resumo-mes">
@@ -57,11 +58,11 @@
         <!-- ===================== FILTROS ===================== -->
 
         <div class="filtros" role="tablist">
-            <button type="button" class="filtro ativo" data-filtro="">Todos</button>
-            <button type="button" class="filtro" data-filtro="pendente">Novos</button>
-            <button type="button" class="filtro" data-filtro="aceito">Em preparo</button>
-            <button type="button" class="filtro" data-filtro="concluido">Concluídos</button>
-            <button type="button" class="filtro" data-filtro="cancelado">Cancelados</button>
+            <button type="button" class="filtro ativo" data-filtro="0">Todos</button>
+            <button type="button" class="filtro" data-filtro="1">Novos</button>
+            <button type="button" class="filtro" data-filtro="2">Em andamento</button>
+            <button type="button" class="filtro" data-filtro="3">Concluídos</button>
+            <button type="button" class="filtro" data-filtro="4">Cancelados</button>
         </div>
 
 

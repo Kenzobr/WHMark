@@ -244,12 +244,12 @@
     font-weight: 700;
 }
 
-.status-pendente {
+.status-aguardando {
     background-color: #fff4e0;
     color: #a86200;
 }
 
-.status-aceito {
+.status-andamento {
     background-color: #e4efff;
     color: #1d4fa3;
 }
@@ -340,4 +340,23 @@
         grid-template-columns: 1fr;
     }
 
+}
+
+
+/* Título "Meus pedidos" com o link "Ver todos" */
+.titulo-com-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.titulo-com-link h2 {
+    margin-bottom: 0;
+}
+
+.titulo-com-link a {
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
 }

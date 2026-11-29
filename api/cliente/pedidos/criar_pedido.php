@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../../comum/conexao.php';
 require_once __DIR__ . '/../carrinho/carrinho_funcoes.php';
+require_once __DIR__ . '/../../comum/status_pedido.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -28,7 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 /* CONFIRA: mesma tabela do formas_pagamento.php */
 $TABELA_FORMAS = 'formas_pagamentos';
 
-$STATUS_INICIAL   = 'pendente';
+// Pedido novo começa como "aguardando" (1)
+$statusInicial = PEDIDO_AGUARDANDO;
 
 /* ===================== RECEBER CAMPOS ===================== */
 
@@ -153,8 +155,6 @@ $observacao_sql = $observacao === ''
     ? 'NULL'
     : "'" . limpar($conn, $observacao) . "'";
 
-$status_sql = limpar($conn, $STATUS_INICIAL);
-
 /* ===================== GRAVA (TRANSAÇÃO) ===================== */
 
 mysqli_begin_transaction($conn);
@@ -165,9 +165,10 @@ $sql_pedido = "
         id_loja = '$id_loja',
         total = $total_sql,
         id_forma_pagamento = $id_forma,
-        observacao = '$observacao_sql',
-        status = '1'
+        observacao = $observacao_sql,
+        status = $statusInicial
 ";
+// $observacao_sql já vem com aspas ('texto') ou é NULL: não pode ter aspas em volta
 
 
 // $sql_pedido = "

@@ -201,12 +201,12 @@ button.resumo-card:hover {
     background-color: rgba(128, 128, 128, 0.2);
 }
 
-.status-pendente {
+.status-aguardando {
     background-color: #fff4e0;
     color: #a86200;
 }
 
-.status-aceito {
+.status-andamento {
     background-color: #e4efff;
     color: #1d4fa3;
 }
@@ -448,4 +448,96 @@ button.resumo-card:hover {
         grid-template-columns: 1fr;
     }
 
+}
+
+
+/* =========================
+   CLIENTE (sem telefone)
+========================= */
+
+.cliente-dados small {
+    font-size: 11px;
+    opacity: 0.6;
+}
+
+
+/* =========================
+   CÓDIGO DO CLIENTE (CONCLUIR)
+========================= */
+
+.pedido-acoes[hidden] {
+    display: none;
+}
+
+.codigo-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding: 14px;
+
+    border: 2px solid var(--loja-destaque);
+    border-radius: 14px;
+
+    background-color: rgba(128, 128, 128, 0.06);
+
+    text-align: center;
+}
+
+.codigo-box label {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.codigo-box small {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.codigo-input {
+    width: 100%;
+    max-width: 180px;
+    height: 56px;
+    margin: 4px auto 0;
+
+    border: 1px solid #ccc;
+    border-radius: 12px;
+
+    background-color: #fff;
+    color: #111;
+
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 12px;
+    text-align: center;
+    text-indent: 12px;
+}
+
+.codigo-input:focus {
+    outline: none;
+    border-color: var(--loja-destaque);
+}
+
+.codigo-msg {
+    min-height: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d90429;
+}
+
+.codigo-botoes {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8px;
+}
+
+.acao.secundaria {
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    background-color: transparent;
+    color: inherit;
+}
+
+.acao.secundaria:hover {
+    background-color: rgba(128, 128, 128, 0.15);
 }

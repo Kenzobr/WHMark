@@ -11,30 +11,37 @@
 
 const USUARIO_ATUAL = GET_USUARIO();
 
-let FILTRO_ATUAL = "";          // "" = todos
+let FILTRO_ATUAL = 0;           // 0 = todos; 1 a 4 = status
 let CARREGANDO = false;
 let TIMER_ATUALIZAR = null;
+let DIGITANDO_CODIGO = false;   // não atualiza sozinho enquanto digita o código
 
 const SEGUNDOS_ATUALIZAR = 30;  // atualiza sozinho a cada 30s
 
-/* Como cada status aparece e quais botões ele tem */
+/* Como cada status aparece e quais botões ele tem.
+   Status em número (tabela pedido_status):
+   1 aguardando, 2 em andamento, 3 concluído, 4 cancelado.
+   "classe" vira a classe CSS do selo (status-aguardando etc.) */
 const STATUS = {
-    pendente: {
+    1: {
         texto: "Novo",
+        classe: "aguardando",
         acoes: [
-            { status: "aceito", texto: "Aceitar pedido", classe: "principal" },
-            { status: "cancelado", texto: "Recusar", classe: "perigo", confirmar: "Recusar este pedido? O cliente verá como cancelado." }
+            { status: 2, texto: "Colocar em andamento", classe: "principal" },
+            { status: 4, texto: "Recusar", classe: "perigo", confirmar: "Recusar este pedido? O cliente verá como cancelado." }
         ]
     },
-    aceito: {
-        texto: "Em preparo",
+    2: {
+        texto: "Em andamento",
+        classe: "andamento",
         acoes: [
-            { status: "concluido", texto: "Marcar como concluído", classe: "principal" },
-            { status: "cancelado", texto: "Cancelar", classe: "perigo", confirmar: "Cancelar este pedido já aceito?" }
+            // Concluir pede o código do cliente (4 últimos números do celular dele)
+            { status: 3, texto: "Concluir pedido", classe: "principal", pedeCodigo: true },
+            { status: 4, texto: "Cancelar", classe: "perigo", confirmar: "Cancelar este pedido que já está em andamento?" }
         ]
     },
-    concluido: { texto: "Concluído", acoes: [] },
-    cancelado: { texto: "Cancelado", acoes: [] }
+    3: { texto: "Concluído", classe: "concluido", acoes: [] },
+    4: { texto: "Cancelado", classe: "cancelado", acoes: [] }
 };
 
 /* ===================== AUXILIARES ===================== */
@@ -49,35 +56,6 @@ function FORMATAR_DATA_HORA(TEXTO) {
     }
 
     return M[3] + "/" + M[2] + " às " + M[4] + ":" + M[5];
-}
-
-function FORMATAR_TELEFONE(VALOR) {
-
-    const N = String(VALOR || "").replace(/\D/g, "");
-
-    if (N.length === 11) {
-        return N.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
-    }
-
-    if (N.length === 10) {
-        return N.replace(/^(\d{2})(\d{4})(\d{4})$/, "($1) $2-$3");
-    }
-
-    return VALOR || "";
-}
-
-/* Link do WhatsApp do cliente (Brasil: 55 + DDD + número) */
-function LINK_WHATSAPP(TELEFONE, ID_PEDIDO) {
-
-    const N = String(TELEFONE || "").replace(/\D/g, "");
-
-    if (N.length < 10) {
-        return "";
-    }
-
-    const TEXTO = "Olá! Sobre o seu pedido nº " + ID_PEDIDO + " na nossa loja:";
-
-    return "https://wa.me/55" + N + "?text=" + encodeURIComponent(TEXTO);
 }
 
 let TIMER_AVISO = null;
@@ -117,7 +95,7 @@ function CARREGAR_PEDIDOS(SILENCIOSO) {
         type: "POST",
         data: {
             id_vendedor: USUARIO_ATUAL.id,
-            status: FILTRO_ATUAL
+            status: FILTRO_ATUAL || 0
         },
         dataType: "json",
 
@@ -145,7 +123,7 @@ function CARREGAR_PEDIDOS(SILENCIOSO) {
 
             // Mantém o número do footer igual ao da tela
             if (typeof ATUALIZAR_BADGE_VENDAS === "function") {
-                ATUALIZAR_BADGE_VENDAS(D.resumo.pendente);
+                ATUALIZAR_BADGE_VENDAS(D.resumo.aguardando);
             }
         },
 
@@ -168,10 +146,10 @@ function CARREGAR_PEDIDOS(SILENCIOSO) {
 
 function RENDER_RESUMO(RESUMO, MES) {
 
-    $("#r_pendente").text(RESUMO.pendente || 0);
-    $("#r_aceito").text(RESUMO.aceito || 0);
+    $("#r_aguardando").text(RESUMO.aguardando || 0);
+    $("#r_andamento").text(RESUMO.em_andamento || 0);
 
-    $(".resumo-card[data-filtro='pendente']").toggleClass("tem-novos", (RESUMO.pendente || 0) > 0);
+    $(".resumo-card[data-filtro='1']").toggleClass("tem-novos", (RESUMO.aguardando || 0) > 0);
 
     $("#r_mes_total").text(FORMATAR_PRECO(MES.total || 0));
     $("#r_mes_qtd").text(
@@ -186,16 +164,16 @@ function RENDER_PEDIDOS(PEDIDOS) {
     if (!PEDIDOS.length) {
 
         const TEXTOS = {
-            "": "Nenhum pedido ainda. Quando um cliente comprar, ele aparece aqui.",
-            pendente: "Nenhum pedido novo.",
-            aceito: "Nenhum pedido em preparo.",
-            concluido: "Nenhum pedido concluído.",
-            cancelado: "Nenhum pedido cancelado."
+            0: "Nenhum pedido ainda. Quando um cliente comprar, ele aparece aqui.",
+            1: "Nenhum pedido novo.",
+            2: "Nenhum pedido em andamento.",
+            3: "Nenhum pedido concluído.",
+            4: "Nenhum pedido cancelado."
         };
 
         LISTA.append(
             $("<div>").addClass("vazio").append(
-                $("<p>").text(TEXTOS[FILTRO_ATUAL] || TEXTOS[""])
+                $("<p>").text(TEXTOS[FILTRO_ATUAL] || TEXTOS[0])
             )
         );
 
@@ -209,7 +187,7 @@ function RENDER_PEDIDOS(PEDIDOS) {
 
 function CRIAR_PEDIDO(P) {
 
-    const INFO = STATUS[P.status] || { texto: P.status, acoes: [] };
+    const INFO = STATUS[Number(P.status)] || { texto: "Status " + P.status, classe: "", acoes: [] };
     const QTD = P.itens.reduce(function (S, I) { return S + I.quantidade; }, 0);
 
     /* ----- topo: número, data, status ----- */
@@ -218,31 +196,15 @@ function CRIAR_PEDIDO(P) {
             $("<strong>").text("Pedido nº " + P.id),
             $("<small>").text(FORMATAR_DATA_HORA(P.data))
         ),
-        $("<span>").addClass("status status-" + P.status).text(INFO.texto)
+        $("<span>").addClass("status status-" + INFO.classe).text(INFO.texto)
     );
 
-    /* ----- cliente ----- */
-    const CONTATO = $("<div>").addClass("cliente-contato");
-    const WHATS = LINK_WHATSAPP(P.cliente.telefone, P.id);
-
-    if (P.cliente.telefone) {
-        CONTATO.append($("<span>").text(FORMATAR_TELEFONE(P.cliente.telefone)));
-    }
-
-    if (WHATS) {
-        CONTATO.append(
-            $("<a>")
-                .addClass("btn-whats")
-                .attr({ href: WHATS, target: "_blank", rel: "noopener" })
-                .text("WhatsApp")
-        );
-    }
-
+    /* ----- cliente (sem telefone: os 4 últimos números são o código) ----- */
     const CLIENTE = $("<div>").addClass("pedido-cliente").append(
         $("<div>").addClass("cliente-avatar").text((P.cliente.nome || "?").trim().charAt(0).toUpperCase()),
         $("<div>").addClass("cliente-dados").append(
-            $("<strong>").text(P.cliente.nome),
-            CONTATO
+            $("<small>").text("Cliente"),
+            $("<strong>").text(P.cliente.nome)
         )
     );
 
@@ -285,7 +247,7 @@ function CRIAR_PEDIDO(P) {
     /* ----- ações ----- */
     const CARD = $("<article>")
         .addClass("pedido-card")
-        .toggleClass("novo", P.status === "pendente")
+        .toggleClass("novo", Number(P.status) === 1)
         .attr("data-id", P.id);
 
     CARD.append(TOPO, CLIENTE, ITENS, EXTRA, TOTAL);
@@ -302,7 +264,12 @@ function CRIAR_PEDIDO(P) {
                     .addClass("acao " + A.classe)
                     .text(A.texto)
                     .on("click", function () {
-                        MUDAR_STATUS(P, A, CARD);
+
+                        if (A.pedeCodigo) {
+                            ABRIR_CODIGO(P, A, CARD);
+                        } else {
+                            MUDAR_STATUS(P, A, CARD);
+                        }
                     })
             );
         });
@@ -313,9 +280,92 @@ function CRIAR_PEDIDO(P) {
     return CARD;
 }
 
+/* ===================== CÓDIGO DO CLIENTE (CONCLUIR) ===================== */
+
+/* Troca os botões do card pelo campo do código */
+function ABRIR_CODIGO(PEDIDO, ACAO, CARD) {
+
+    // Enquanto digita, não atualiza a lista sozinha (senão o campo some)
+    DIGITANDO_CODIGO = true;
+
+    const ACOES = CARD.find(".pedido-acoes").prop("hidden", true);
+
+    const INPUT = $("<input>")
+        .attr({
+            type: "text",
+            inputmode: "numeric",
+            maxlength: 4,
+            autocomplete: "off",
+            placeholder: "0000",
+            "aria-label": "Código do cliente"
+        })
+        .addClass("codigo-input")
+        .on("input", function () {
+            this.value = this.value.replace(/\D/g, "").substring(0, 4);
+            MSG.text("");
+        });
+
+    const MSG = $("<p>").addClass("codigo-msg");
+
+    function FECHAR() {
+
+        DIGITANDO_CODIGO = false;
+
+        CAIXA.remove();
+        ACOES.prop("hidden", false);
+    }
+
+    function CONFIRMAR() {
+
+        const CODIGO = INPUT.val();
+
+        if (CODIGO.length !== 4) {
+
+            MSG.text("Digite os 4 números.");
+            INPUT.trigger("focus");
+
+            return;
+        }
+
+        MUDAR_STATUS(PEDIDO, ACAO, CARD, CODIGO, function (ERRO) {
+
+            // Código errado: continua na caixa para tentar de novo
+            MSG.text(ERRO);
+            INPUT.val("").trigger("focus");
+            CAIXA.find("button").prop("disabled", false);
+
+        }, function () {
+            DIGITANDO_CODIGO = false;
+        });
+
+        CAIXA.find("button").prop("disabled", true);
+    }
+
+    const CAIXA = $("<form>").addClass("codigo-box").append(
+        $("<label>").text("Para concluir, insira o código do cliente"),
+        $("<small>").text("São os 4 últimos números do celular dele, que aparecem no app em \"Meus pedidos\"."),
+        INPUT,
+        MSG,
+        $("<div>").addClass("codigo-botoes").append(
+            $("<button>").attr("type", "button").addClass("acao secundaria").text("Voltar").on("click", FECHAR),
+            $("<button>").attr("type", "submit").addClass("acao principal").text("Confirmar")
+        )
+    ).on("submit", function (EVENTO) {
+
+        EVENTO.preventDefault();
+
+        CONFIRMAR();
+    });
+
+    CARD.append(CAIXA);
+
+    INPUT.trigger("focus");
+}
+
 /* ===================== MUDAR STATUS ===================== */
 
-function MUDAR_STATUS(PEDIDO, ACAO, CARD) {
+/* AO_ERRO / AO_SUCESSO (opcionais): usados pela caixa do código */
+function MUDAR_STATUS(PEDIDO, ACAO, CARD, CODIGO, AO_ERRO, AO_SUCESSO) {
 
     if (ACAO.confirmar && !confirm(ACAO.confirmar)) {
         return;
@@ -329,7 +379,8 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD) {
         data: {
             id_vendedor: USUARIO_ATUAL.id,
             id_pedido: PEDIDO.id,
-            status: ACAO.status
+            status: ACAO.status,
+            codigo: CODIGO || ""
         },
         dataType: "json",
 
@@ -341,10 +392,19 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD) {
 
             if (RESPOSTA.status === "sucesso") {
 
+                if (AO_SUCESSO) {
+                    AO_SUCESSO();
+                }
+
                 AVISO(RESPOSTA.mensagem);
 
                 CARREGAR_PEDIDOS(true);
 
+                return;
+            }
+
+            if (AO_ERRO) {
+                AO_ERRO(RESPOSTA.mensagem || "Não foi possível concluir.");
                 return;
             }
 
@@ -354,7 +414,19 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD) {
 
         error: function (XHR) {
 
-            AVISO(XHR.responseJSON?.mensagem || "Erro ao conectar com o servidor.", true);
+            const MENSAGEM = XHR.responseJSON?.mensagem || "Erro ao conectar com o servidor.";
+
+            // Código errado (400): mostra na caixa do código
+            if (AO_ERRO && XHR.status === 400) {
+                AO_ERRO(MENSAGEM);
+                return;
+            }
+
+            if (AO_SUCESSO) {
+                AO_SUCESSO();   // fecha o modo "digitando"
+            }
+
+            AVISO(MENSAGEM, true);
 
             // Pode ter mudado em outro aparelho: mostra o estado real
             CARREGAR_PEDIDOS(true);
@@ -366,21 +438,23 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD) {
 
 function TROCAR_FILTRO(FILTRO) {
 
-    FILTRO_ATUAL = FILTRO;
+    FILTRO_ATUAL = Number(FILTRO) || 0;
+    DIGITANDO_CODIGO = false;
 
     $(".filtro")
         .removeClass("ativo")
-        .filter("[data-filtro='" + FILTRO + "']")
+        .filter("[data-filtro='" + FILTRO_ATUAL + "']")
         .addClass("ativo");
 
     CARREGAR_PEDIDOS(false);
 }
 
 $(".filtro, .resumo-card[data-filtro]").on("click", function () {
-    TROCAR_FILTRO($(this).data("filtro") || "");
+    TROCAR_FILTRO($(this).attr("data-filtro"));
 });
 
 $("#btnAtualizar").on("click", function () {
+    DIGITANDO_CODIGO = false;
     CARREGAR_PEDIDOS(false);
 });
 
@@ -413,7 +487,7 @@ function INICIAR_VENDAS() {
             // Pedido novo aparece sozinho (só com a aba aberta na tela)
             TIMER_ATUALIZAR = setInterval(function () {
 
-                if (document.visibilityState === "visible") {
+                if (document.visibilityState === "visible" && !DIGITANDO_CODIGO) {
                     CARREGAR_PEDIDOS(true);
                 }
 
@@ -430,7 +504,7 @@ function INICIAR_VENDAS() {
 // Voltou para a aba: atualiza na hora
 document.addEventListener("visibilitychange", function () {
 
-    if (document.visibilityState === "visible" && USUARIO_ATUAL) {
+    if (document.visibilityState === "visible" && USUARIO_ATUAL && !DIGITANDO_CODIGO) {
         CARREGAR_PEDIDOS(true);
     }
 });

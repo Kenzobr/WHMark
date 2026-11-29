@@ -91,7 +91,7 @@ if ($resPedidos) {
             'id'              => (int) $p['id'],
             'loja'            => $p['loja'] ?? 'Loja removida',
             'total'           => $p['total'],
-            'status'          => $p['status'],
+            'status'          => (int) $p['status'],   // 1 aguardando, 2 em andamento, 3 concluído, 4 cancelado
             'forma_pagamento' => $p['forma_pagamento'] ?? '',
             'itens'           => (int) $p['itens'],
             'data'            => $p['data_cadastro']

@@ -177,14 +177,21 @@ function RENDER_PEDIDOS(PEDIDOS) {
             DETALHES.push(P.forma_pagamento);
         }
 
-        const STATUS = String(P.status || "pendente");
+        // Status em número: 1 aguardando, 2 em andamento, 3 concluído, 4 cancelado
+        const STATUS = Number(P.status) || 1;
 
-        // Mesmo status que o vendedor vê em vendas_vendedor.html
         const NOMES_STATUS = {
-            pendente: "Aguardando loja",
-            aceito: "Em preparo",
-            concluido: "Concluído",
-            cancelado: "Cancelado"
+            1: "Aguardando loja",
+            2: "Em andamento",
+            3: "Concluído",
+            4: "Cancelado"
+        };
+
+        const CLASSES_STATUS = {
+            1: "aguardando",
+            2: "andamento",
+            3: "concluido",
+            4: "cancelado"
         };
 
         LISTA.append(
@@ -196,8 +203,8 @@ function RENDER_PEDIDOS(PEDIDOS) {
                 $("<div>").addClass("pedido-lado").append(
                     $("<strong>").text(FORMATAR_PRECO(P.total)),
                     $("<span>")
-                        .addClass("status status-" + STATUS.toLowerCase().replace(/[^a-z]/g, ""))
-                        .text(NOMES_STATUS[STATUS] || (STATUS.charAt(0).toUpperCase() + STATUS.slice(1)))
+                        .addClass("status status-" + (CLASSES_STATUS[STATUS] || ""))
+                        .text(NOMES_STATUS[STATUS] || "Status " + STATUS)
                 )
             )
         );

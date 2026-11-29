@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WHMARK - Meus pedidos</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pedidos_usuario.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="top-header">
+
+        <div class="header-content">
+
+            <h1>WHMARK</h1>
+
+        </div>
+
+    </header>
+
+
+    <main class="pedidos-container">
+
+        <div class="pedidos-titulo">
+
+            <h2>Meus pedidos</h2>
+
+            <p id="pedidos_subtitulo">Carregando...</p>
+
+        </div>
+
+
+        <!-- PEDIDOS EM ANDAMENTO (com o código de entrega) -->
+
+        <section class="bloco-pedidos" id="bloco_atuais" hidden>
+
+            <h3>Em andamento</h3>
+
+            <div id="lista_atuais" class="lista-pedidos"></div>
+
+        </section>
+
+
+        <!-- HISTÓRICO -->
+
+        <section class="bloco-pedidos" id="bloco_historico" hidden>
+
+            <h3>Histórico</h3>
+
+            <div id="lista_historico" class="lista-pedidos"></div>
+
+        </section>
+
+
+        <div id="pedidos_vazio" class="pedidos-vazio" hidden>
+
+            <p>Você ainda não fez nenhum pedido.</p>
+
+            <a href="index_user.html" class="btn-explorar">Explorar lojas</a>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <div id="footer"></div>
+
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="requisicoes/api.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="requisicoes/pedidos_usuario.js"></script>
+
+</body>
+
+</html>

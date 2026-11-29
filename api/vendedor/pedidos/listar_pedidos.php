@@ -6,6 +6,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../../comum/conexao.php';
+require_once __DIR__ . '/../../comum/status_pedido.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -20,26 +21,24 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
  * Usado por: vendas_vendedor.html (lista) e footer do vendedor (apenas_contagem=1,
  * para o número de pedidos novos no ícone "Vendas").
  *
- * Por enquanto os pedidos são de PRODUTOS. Status:
- *   pendente  -> pedido novo, esperando o vendedor
- *   aceito    -> vendedor aceitou, está preparando / separando
- *   concluido -> entregue / retirado
- *   cancelado -> recusado ou cancelado pelo vendedor
+ * Por enquanto os pedidos são de PRODUTOS.
+ * Status em número (tabela pedido_status), ver comum/status_pedido.php:
+ *   1 aguardando, 2 em andamento, 3 concluído, 4 cancelado
  */
 
-$STATUS_VALIDOS = ['pendente', 'aceito', 'concluido', 'cancelado'];
+$STATUS_VALIDOS = [PEDIDO_AGUARDANDO, PEDIDO_EM_ANDAMENTO, PEDIDO_CONCLUIDO, PEDIDO_CANCELADO];
 $LIMITE         = 100;
 
 /* ===================== DADOS ===================== */
 $idVendedor     = (int) ($_POST['id_vendedor'] ?? 0);
-$status         = trim($_POST['status'] ?? '');            // '' = todos
+$status         = (int) ($_POST['status'] ?? 0);           // 0 = todos
 $apenasContagem = ($_POST['apenas_contagem'] ?? '') === '1';
 
 if ($idVendedor <= 0) {
     resposta(400, 'erro', 'Vendedor inválido.');
 }
 
-if ($status !== '' && !in_array($status, $STATUS_VALIDOS, true)) {
+if ($status !== 0 && !in_array($status, $STATUS_VALIDOS, true)) {
     resposta(400, 'erro', 'Filtro de status inválido.');
 }
 
@@ -59,12 +58,19 @@ $loja   = mysqli_fetch_assoc($resLoja);
 $idLoja = (int) $loja['id'];
 
 /* ===================== RESUMO ===================== */
-// Quantos pedidos em cada status
+// Quantos pedidos em cada status (o front usa estes nomes)
 $resumo = [
-    'pendente'  => 0,
-    'aceito'    => 0,
-    'concluido' => 0,
-    'cancelado' => 0
+    'aguardando'   => 0,
+    'em_andamento' => 0,
+    'concluido'    => 0,
+    'cancelado'    => 0
+];
+
+$CHAVES_RESUMO = [
+    PEDIDO_AGUARDANDO   => 'aguardando',
+    PEDIDO_EM_ANDAMENTO => 'em_andamento',
+    PEDIDO_CONCLUIDO    => 'concluido',
+    PEDIDO_CANCELADO    => 'cancelado'
 ];
 
 $sqlResumo = "SELECT status, COUNT(*) AS qtd
@@ -81,8 +87,10 @@ if (!$resResumo) {
 
 while ($linha = mysqli_fetch_assoc($resResumo)) {
 
-    if (isset($resumo[$linha['status']])) {
-        $resumo[$linha['status']] = (int) $linha['qtd'];
+    $chave = $CHAVES_RESUMO[(int) $linha['status']] ?? null;
+
+    if ($chave !== null) {
+        $resumo[$chave] = (int) $linha['qtd'];
     }
 }
 
@@ -101,7 +109,7 @@ $inicioMes = date('Y-m-01 00:00:00');
 $sqlMes = "SELECT COUNT(*) AS qtd, COALESCE(SUM(total), 0) AS total
            FROM pedidos
            WHERE id_loja = $idLoja
-           AND status = 'concluido'
+           AND status = " . PEDIDO_CONCLUIDO . "
            AND data_cadastro >= '$inicioMes'";
 
 $resMes = mysqli_query($conn, $sqlMes);
@@ -114,17 +122,21 @@ if (!$resMes) {
 $mes = mysqli_fetch_assoc($resMes);
 
 /* ===================== PEDIDOS ===================== */
-$filtroStatus = $status !== '' ? "AND p.status = '" . limpar($conn, $status) . "'" : '';
+$filtroStatus = $status !== 0 ? "AND p.status = $status" : '';
 
 $sqlPedidos = "SELECT p.id, p.total, p.status, p.observacao, p.data_cadastro,
-                      u.nome AS cliente, u.telefone, u.email,
+                      u.nome AS cliente,
                       f.forma AS forma_pagamento
                FROM pedidos p
                LEFT JOIN usuarios u ON u.id = p.id_usuario
                LEFT JOIN formas_pagamentos f ON f.id = p.id_forma_pagamento
                WHERE p.id_loja = $idLoja
                $filtroStatus
-               ORDER BY p.id DESC
+               ORDER BY
+                   -- 1º os em aberto (fila: do mais antigo pro mais recente)
+                   CASE WHEN p.status IN (" . PEDIDOS_EM_ABERTO_SQL . ") THEN 0 ELSE 1 END ASC,
+                   -- depois os finalizados (do mais recente pro mais antigo)
+                   CASE WHEN p.status IN (" . PEDIDOS_EM_ABERTO_SQL . ") THEN p.id ELSE -p.id END ASC
                LIMIT $LIMITE";
 
 $resPedidos = mysqli_query($conn, $sqlPedidos);
@@ -143,14 +155,14 @@ while ($p = mysqli_fetch_assoc($resPedidos)) {
     $pedidos[$id] = [
         'id'              => $id,
         'total'           => $p['total'],
-        'status'          => $p['status'],
+        'status'          => (int) $p['status'],
         'observacao'      => $p['observacao'] ?? '',
         'data'            => $p['data_cadastro'],
         'forma_pagamento' => $p['forma_pagamento'] ?? '',
+        // Sem telefone de propósito: os 4 últimos números são o código
+        // que o cliente informa para o pedido ser concluído
         'cliente'         => [
-            'nome'     => $p['cliente'] ?? 'Cliente removido',
-            'telefone' => $p['telefone'] ?? '',
-            'email'    => $p['email'] ?? ''
+            'nome' => $p['cliente'] ?? 'Cliente removido'
         ],
         'itens'           => []
     ];

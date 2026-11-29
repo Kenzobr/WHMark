@@ -1,0 +1,401 @@
+/* =========================================================
+   MEUS PEDIDOS (CLIENTE) - pedidos_usuario.html
+   Carregar DEPOIS de css/style.css (visual WHMARK preto e branco).
+   O pedido em aberto usa a cor de destaque da loja (--cor-loja).
+========================================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+.pedidos-container {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 0 110px;
+}
+
+.pedidos-titulo {
+    margin-bottom: 22px;
+}
+
+.pedidos-titulo h2 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.pedidos-titulo p {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #666;
+}
+
+.bloco-pedidos {
+    margin-bottom: 28px;
+}
+
+.bloco-pedidos h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lista-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+
+/* =========================
+   CABEÇALHO DA LOJA
+========================= */
+
+.pedido-loja {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.loja-logo {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #eee;
+}
+
+.loja-logo.inicial {
+    background-color: var(--cor-loja, #111);
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    line-height: 44px;
+    text-align: center;
+}
+
+.loja-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.loja-textos strong {
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loja-textos small {
+    font-size: 12px;
+    color: #777;
+}
+
+
+/* =========================
+   PEDIDO EM ABERTO
+========================= */
+
+.pedido-atual {
+    --cor-loja: #111111;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 18px;
+
+    border: 2px solid var(--cor-loja);
+    border-radius: 18px;
+
+    background-color: #fff;
+}
+
+.pedido-explicacao {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* ETAPAS */
+
+.etapas {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: relative;
+}
+
+/* linha que liga as bolinhas */
+.etapas::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 16%;
+    right: 16%;
+    height: 3px;
+    border-radius: 3px;
+    background-color: #e3e3e3;
+}
+
+.etapas li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.bolinha {
+    position: relative;
+    z-index: 1;
+    width: 19px;
+    height: 19px;
+    border: 3px solid #e3e3e3;
+    border-radius: 50%;
+    background-color: #fff;
+}
+
+.etapas li.feita .bolinha {
+    border-color: var(--cor-loja);
+    background-color: var(--cor-loja);
+}
+
+.etapas li.atual .bolinha {
+    border-color: var(--cor-loja);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-loja) 20%, transparent);
+    animation: pulsar 1.6s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+    50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--cor-loja) 8%, transparent); }
+}
+
+.etapa-texto {
+    font-size: 11px;
+    color: #999;
+}
+
+.etapas li.feita .etapa-texto,
+.etapas li.atual .etapa-texto {
+    color: #111;
+    font-weight: 700;
+}
+
+/* CÓDIGO DE ENTREGA */
+
+.codigo-entrega {
+    padding: 16px;
+    border-radius: 14px;
+    background-color: #f4f4f4;
+    text-align: center;
+}
+
+.codigo-entrega small {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #666;
+}
+
+.codigo-digitos {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.codigo-digitos span {
+    width: 46px;
+    height: 56px;
+    border-radius: 10px;
+    background-color: #fff;
+    border: 2px solid var(--cor-loja);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 52px;
+}
+
+.codigo-entrega p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #666;
+}
+
+/* ITENS */
+
+.pedido-itens {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.pedido-itens li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.item-qtd {
+    min-width: 26px;
+    font-weight: 800;
+}
+
+.item-nome {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-valor {
+    font-size: 13px;
+    color: #666;
+}
+
+.pedido-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pedido-total span {
+    font-size: 13px;
+    color: #666;
+}
+
+.pedido-total strong {
+    font-size: 18px;
+}
+
+.pedido-obs {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: #f4f4f4;
+    font-size: 13px;
+    white-space: pre-line;
+}
+
+
+/* =========================
+   HISTÓRICO
+========================= */
+
+.pedido-historico {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+
+    background-color: #fff;
+}
+
+.historico-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.historico-itens {
+    font-size: 13px;
+    color: #555;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pedido-historico .pedido-total strong {
+    font-size: 16px;
+}
+
+.link-loja {
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background-color: #f1f1f1;
+    color: #555;
+}
+
+.status-concluido {
+    background-color: #e3f6ea;
+    color: #1f7a43;
+}
+
+.status-cancelado {
+    background-color: #fde8eb;
+    color: #b00020;
+}
+
+
+/* =========================
+   VAZIO
+========================= */
+
+.pedidos-vazio {
+    padding: 50px 20px;
+    border: 1px dashed #d5d5d5;
+    border-radius: 14px;
+    background-color: #fff;
+    text-align: center;
+    color: #555;
+}
+
+.pedidos-vazio p {
+    margin-bottom: 18px;
+}
+
+.btn-explorar {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background-color: #111;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+
+/* =========================
+   CELULAR
+========================= */
+
+@media (max-width: 480px) {
+
+    .pedidos-container {
+        padding: 20px 0 100px;
+    }
+
+    .pedidos-titulo h2 {
+        font-size: 24px;
+    }
+
+    .codigo-digitos span {
+        width: 42px;
+        height: 52px;
+        font-size: 26px;
+        line-height: 48px;
+    }
+
+}

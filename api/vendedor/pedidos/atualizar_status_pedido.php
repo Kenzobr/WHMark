@@ -6,6 +6,7 @@ header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../../comum/conexao.php';
+require_once __DIR__ . '/../../comum/status_pedido.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
@@ -16,40 +17,27 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     resposta(405, 'erro', 'Método não permitido.');
 }
 
-/*
- * Usado por: vendas_vendedor.html (Aceitar / Recusar / Concluir / Cancelar)
- *
- * Caminhos permitidos (pedido de PRODUTO):
- *   pendente -> aceito     (Aceitar)
- *   pendente -> cancelado  (Recusar)
- *   aceito   -> concluido  (Marcar como concluído)
- *   aceito   -> cancelado  (Cancelar)
- * Concluído e cancelado não mudam mais.
- */
 
+
+// Para onde cada status pode ir (1 aguardando, 2 em andamento, 3 concluído, 4 cancelado)
 $TRANSICOES = [
-    'pendente' => ['aceito', 'cancelado'],
-    'aceito'   => ['concluido', 'cancelado']
+    PEDIDO_AGUARDANDO   => [PEDIDO_EM_ANDAMENTO, PEDIDO_CANCELADO],
+    PEDIDO_EM_ANDAMENTO => [PEDIDO_CONCLUIDO, PEDIDO_CANCELADO]
 ];
 
-// Como cada status aparece para o vendedor
-$NOMES = [
-    'pendente'  => 'novo',
-    'aceito'    => 'em preparo',
-    'concluido' => 'concluído',
-    'cancelado' => 'cancelado'
-];
+$NOMES = NOMES_STATUS_PEDIDO;
 
 $MENSAGENS = [
-    'aceito'    => 'Pedido aceito!',
-    'concluido' => 'Pedido concluído!',
-    'cancelado' => 'Pedido cancelado.'
+    PEDIDO_EM_ANDAMENTO => 'Pedido em andamento!',
+    PEDIDO_CONCLUIDO    => 'Pedido concluído!',
+    PEDIDO_CANCELADO    => 'Pedido cancelado.'
 ];
 
 /* ===================== DADOS ===================== */
 $idVendedor = (int) ($_POST['id_vendedor'] ?? 0);
 $idPedido   = (int) ($_POST['id_pedido']   ?? 0);
-$novoStatus = trim($_POST['status'] ?? '');
+$novoStatus = (int) ($_POST['status'] ?? 0);
+$codigo     = preg_replace('/\D/', '', (string) ($_POST['codigo'] ?? ''));   // só para concluir
 
 if ($idVendedor <= 0) {
     resposta(400, 'erro', 'Vendedor inválido.');
@@ -79,10 +67,11 @@ $loja   = mysqli_fetch_assoc($resLoja);
 $idLoja = (int) $loja['id'];
 
 /* ===================== PEDIDO É DESSA LOJA? ===================== */
-$sqlPedido = "SELECT id, status
-              FROM pedidos
-              WHERE id = $idPedido
-              AND id_loja = $idLoja
+$sqlPedido = "SELECT p.id, p.status, u.telefone
+              FROM pedidos p
+              LEFT JOIN usuarios u ON u.id = p.id_usuario
+              WHERE p.id = $idPedido
+              AND p.id_loja = $idLoja
               LIMIT 1";
 
 $resPedido = mysqli_query($conn, $sqlPedido);
@@ -96,7 +85,7 @@ if (mysqli_num_rows($resPedido) === 0) {
 }
 
 $pedido      = mysqli_fetch_assoc($resPedido);
-$statusAtual = $pedido['status'];
+$statusAtual = (int) $pedido['status'];
 
 /* ===================== PODE MUDAR? ===================== */
 if (!in_array($novoStatus, $TRANSICOES[$statusAtual] ?? [], true)) {
@@ -111,16 +100,33 @@ if (!in_array($novoStatus, $TRANSICOES[$statusAtual] ?? [], true)) {
     resposta(409, 'erro', "Este pedido está $nomeAtual e não pode ir para " . ($NOMES[$novoStatus] ?? $novoStatus) . ". Atualize a lista.");
 }
 
-/* ===================== UPDATE ===================== */
-$novoSql  = limpar($conn, $novoStatus);
-$atualSql = limpar($conn, $statusAtual);
+/* ===================== CÓDIGO DO CLIENTE (CONCLUIR) ===================== */
+if ($novoStatus === PEDIDO_CONCLUIDO) {
 
-// "AND status = atual": se mudou entre a consulta e agora, não sobrescreve
+    if (strlen($codigo) !== 4) {
+        resposta(400, 'erro', 'Digite os 4 números do código do cliente.');
+    }
+
+    $telefoneCliente = preg_replace('/\D/', '', (string) ($pedido['telefone'] ?? ''));
+
+    // Cliente que excluiu a conta não tem mais telefone: não tem como conferir
+    if (strlen($telefoneCliente) >= 4) {
+
+        $codigoCerto = substr($telefoneCliente, -4);
+
+        if (!hash_equals($codigoCerto, $codigo)) {
+            resposta(400, 'erro', 'Código incorreto. Peça ao cliente o código que aparece em "Meus pedidos".');
+        }
+    }
+}
+
+/* ===================== UPDATE ===================== */
+// Os dois são int; "AND status = atual": se mudou entre a consulta e agora, não sobrescreve
 $sql = "UPDATE pedidos
-        SET status = '$novoSql'
+        SET status = $novoStatus
         WHERE id = $idPedido
         AND id_loja = $idLoja
-        AND status = '$atualSql'";
+        AND status = $statusAtual";
 
 if (!mysqli_query($conn, $sql)) {
     error_log("Erro ao atualizar status do pedido: " . mysqli_error($conn));

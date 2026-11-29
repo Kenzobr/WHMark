@@ -13,7 +13,7 @@ function ATUALIZAR_BADGE_VENDAS(TOTAL) {
     BADGE.classList.toggle("visivel", TOTAL > 0);
 }
 
-/* Pergunta ao backend quantos pedidos novos (pendentes) a loja tem */
+/* Pergunta ao backend quantos pedidos novos (status 1, aguardando) a loja tem */
 function BUSCAR_PEDIDOS_NOVOS() {
 
     try {
@@ -34,7 +34,7 @@ function BUSCAR_PEDIDOS_NOVOS() {
             .then(RESPOSTA => {
 
                 if (RESPOSTA.status === "sucesso" && RESPOSTA.dados && RESPOSTA.dados.resumo) {
-                    ATUALIZAR_BADGE_VENDAS(RESPOSTA.dados.resumo.pendente);
+                    ATUALIZAR_BADGE_VENDAS(RESPOSTA.dados.resumo.aguardando);
                 }
 
             })
