@@ -67,7 +67,7 @@ $loja   = mysqli_fetch_assoc($resLoja);
 $idLoja = (int) $loja['id'];
 
 /* ===================== PEDIDO É DESSA LOJA? ===================== */
-$sqlPedido = "SELECT p.id, p.status, u.telefone
+$sqlPedido = "SELECT p.id, p.status, p.total, p.id_forma_pagamento, u.telefone
               FROM pedidos p
               LEFT JOIN usuarios u ON u.id = p.id_usuario
               WHERE p.id = $idPedido
@@ -120,7 +120,14 @@ if ($novoStatus === PEDIDO_CONCLUIDO) {
     }
 }
 
-/* ===================== UPDATE ===================== */
+/* ===================== UPDATE + MOVIMENTAÇÃO (TRANSAÇÃO) ===================== */
+/*
+ * Ao CONCLUIR (3) o vendedor "ganha o dinheiro": grava uma entrada em
+ * movimentacoes com o total do pedido. Status e entrada vão juntos:
+ * se um falhar, nenhum dos dois fica salvo.
+ */
+mysqli_begin_transaction($conn);
+
 // Os dois são int; "AND status = atual": se mudou entre a consulta e agora, não sobrescreve
 $sql = "UPDATE pedidos
         SET status = $novoStatus
@@ -129,12 +136,49 @@ $sql = "UPDATE pedidos
         AND status = $statusAtual";
 
 if (!mysqli_query($conn, $sql)) {
+
     error_log("Erro ao atualizar status do pedido: " . mysqli_error($conn));
+
+    mysqli_rollback($conn);
+
     resposta(500, 'erro', 'Não foi possível atualizar o pedido.');
 }
 
 if (mysqli_affected_rows($conn) === 0) {
+
+    mysqli_rollback($conn);
+
     resposta(409, 'erro', 'O pedido foi alterado ao mesmo tempo. Atualize a lista.');
+}
+
+if ($novoStatus === PEDIDO_CONCLUIDO) {
+
+    $valor      = number_format((float) $pedido['total'], 2, '.', '');
+    $idFormaSql = $pedido['id_forma_pagamento'] !== null ? (int) $pedido['id_forma_pagamento'] : 'NULL';
+
+    // tipo 1 = entrada (venda). O UNIQUE (id_pedido, tipo) impede entrada duplicada
+    $sqlMov = "INSERT INTO movimentacoes
+                   (id_loja, id_pedido, tipo, valor, id_forma_pagamento, descricao)
+               VALUES
+                   ($idLoja, $idPedido, 1, '$valor', $idFormaSql, 'Pedido nº $idPedido')";
+
+    if (!mysqli_query($conn, $sqlMov)) {
+
+        error_log("Erro ao gravar movimentação do pedido: " . mysqli_error($conn));
+
+        mysqli_rollback($conn);
+
+        resposta(500, 'erro', 'Não foi possível concluir o pedido.');
+    }
+}
+
+if (!mysqli_commit($conn)) {
+
+    error_log("Erro no commit do status do pedido: " . mysqli_error($conn));
+
+    mysqli_rollback($conn);
+
+    resposta(500, 'erro', 'Não foi possível atualizar o pedido.');
 }
 
 mysqli_close($conn);

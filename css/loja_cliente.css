@@ -932,3 +932,20 @@ textarea {
     pointer-events: none;
     transition: opacity 0.15s;
 }
+
+
+/* Resumo grudado no topo: nunca maior que a tela (senão o botão
+   "Finalizar pedido" fica atrás do footer fixo e não dá para alcançar) */
+.carrinho-resumo {
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+
+    .carrinho-resumo {
+        max-height: none;
+        overflow: visible;
+    }
+
+}

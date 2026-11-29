@@ -541,3 +541,146 @@ button.resumo-card:hover {
 .acao.secundaria:hover {
     background-color: rgba(128, 128, 128, 0.15);
 }
+
+
+/* =========================
+   ABAS: PEDIDOS / MOVIMENTAÇÕES
+========================= */
+
+[hidden] {
+    display: none !important;
+}
+
+.abas-vendas {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 5px;
+    border-radius: 999px;
+    background-color: rgba(128, 128, 128, 0.16);
+}
+
+.aba-vendas {
+    flex: 1;
+    width: auto;
+    height: 40px;
+    margin: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.7;
+}
+
+.aba-vendas:hover {
+    background-color: rgba(128, 128, 128, 0.14);
+    opacity: 1;
+}
+
+.aba-vendas.ativa,
+.aba-vendas.ativa:hover {
+    background-color: var(--loja-destaque);
+    color: var(--loja-texto-destaque);
+    opacity: 1;
+}
+
+
+/* =========================
+   EXTRATO (MOVIMENTAÇÕES)
+========================= */
+
+.resumo-mov .resumo-card strong {
+    font-size: 20px;
+}
+
+.mov-lista {
+    display: flex;
+    flex-direction: column;
+}
+
+.mov-lista .vazio {
+    margin-top: 4px;
+}
+
+.mov-dia {
+    margin: 16px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.mov-dia:first-child {
+    margin-top: 0;
+}
+
+.mov-grupo {
+    overflow: hidden;
+    border: 1px solid rgba(128, 128, 128, 0.28);
+    border-radius: 16px;
+    background-color: rgba(128, 128, 128, 0.08);
+}
+
+.mov-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.mov-item:last-child {
+    border-bottom: none;
+}
+
+.mov-icone {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 34px;
+    text-align: center;
+}
+
+.mov-icone.entrada {
+    background-color: #e3f6ea;
+    color: #1f7a43;
+}
+
+.mov-icone.saida {
+    background-color: #fde8eb;
+    color: #b00020;
+}
+
+.mov-textos {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.mov-textos strong {
+    font-size: 14px;
+}
+
+.mov-textos small {
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+.mov-valor {
+    flex-shrink: 0;
+    font-size: 15px;
+}
+
+.mov-valor.entrada {
+    color: #1f7a43;
+}
+
+.mov-valor.saida {
+    color: #b00020;
+}

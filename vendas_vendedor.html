@@ -13,6 +13,8 @@
 
     <!-- No head de propósito: aplica o tema da loja antes da página aparecer -->
     <script src="requisicoes/loja_comum.js"></script>
+    <!-- Tela de carregamento: some quando os dados e as imagens terminam de carregar -->
+    <script src="js/carregando.js"></script>
 </head>
 
 <body>
@@ -31,7 +33,17 @@
     <main class="vendas-container">
 
 
-        <!-- ===================== RESUMO ===================== -->
+        <!-- ===================== ABAS ===================== -->
+
+        <div class="abas-vendas" role="tablist">
+            <button type="button" class="aba-vendas ativa" data-aba="pedidos" role="tab">Pedidos</button>
+            <button type="button" class="aba-vendas" data-aba="movimentacoes" role="tab">Movimentações</button>
+        </div>
+
+
+        <!-- ===================== ABA: PEDIDOS ===================== -->
+
+        <div id="secaoPedidos">
 
         <section class="resumo">
 
@@ -46,11 +58,12 @@
                 <strong id="r_andamento">0</strong>
             </button>
 
-            <div class="resumo-card resumo-mes">
+            <!-- Abre a aba Movimentações -->
+            <button type="button" class="resumo-card resumo-mes" id="cardMes">
                 <span>Vendido no mês</span>
                 <strong id="r_mes_total">R$ 0,00</strong>
                 <small id="r_mes_qtd">0 pedidos concluídos</small>
-            </div>
+            </button>
 
         </section>
 
@@ -70,6 +83,40 @@
 
         <div id="pedidos" class="pedidos-lista">
             <p class="loja-status">Carregando pedidos...</p>
+        </div>
+
+        </div>
+
+
+        <!-- ===================== ABA: MOVIMENTAÇÕES ===================== -->
+        <!-- Entradas gravadas quando um pedido é concluído -->
+
+        <div id="secaoMovimentacoes" hidden>
+
+            <section class="resumo resumo-mov">
+
+                <div class="resumo-card">
+                    <span>Hoje</span>
+                    <strong id="m_hoje">R$ 0,00</strong>
+                </div>
+
+                <div class="resumo-card">
+                    <span>Últimos 7 dias</span>
+                    <strong id="m_semana">R$ 0,00</strong>
+                </div>
+
+                <div class="resumo-card resumo-mes">
+                    <span>Este mês</span>
+                    <strong id="m_mes">R$ 0,00</strong>
+                    <small id="m_vendas_mes">0 vendas</small>
+                </div>
+
+            </section>
+
+            <div id="movimentacoes" class="mov-lista">
+                <p class="loja-status">Carregando movimentações...</p>
+            </div>
+
         </div>
 
     </main>

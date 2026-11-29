@@ -15,6 +15,7 @@ let FILTRO_ATUAL = 0;           // 0 = todos; 1 a 4 = status
 let CARREGANDO = false;
 let TIMER_ATUALIZAR = null;
 let DIGITANDO_CODIGO = false;   // não atualiza sozinho enquanto digita o código
+let ABA_ATUAL = "pedidos";      // "pedidos" ou "movimentacoes"
 
 const SEGUNDOS_ATUALIZAR = 30;  // atualiza sozinho a cada 30s
 
@@ -153,7 +154,8 @@ function RENDER_RESUMO(RESUMO, MES) {
 
     $("#r_mes_total").text(FORMATAR_PRECO(MES.total || 0));
     $("#r_mes_qtd").text(
-        MES.quantidade === 1 ? "1 pedido concluído" : (MES.quantidade || 0) + " pedidos concluídos"
+        (MES.quantidade === 1 ? "1 pedido concluído" : (MES.quantidade || 0) + " pedidos concluídos") +
+        " · ver extrato"
     );
 }
 
@@ -312,7 +314,9 @@ function ABRIR_CODIGO(PEDIDO, ACAO, CARD) {
         DIGITANDO_CODIGO = false;
 
         CAIXA.remove();
-        ACOES.prop("hidden", false);
+
+        // Reativa "Concluir pedido" / "Cancelar" (podem ter ficado desabilitados)
+        ACOES.prop("hidden", false).find("button").prop("disabled", false);
     }
 
     function CONFIRMAR() {
@@ -404,6 +408,7 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD, CODIGO, AO_ERRO, AO_SUCESSO) {
             }
 
             if (AO_ERRO) {
+                BOTOES.prop("disabled", false);
                 AO_ERRO(RESPOSTA.mensagem || "Não foi possível concluir.");
                 return;
             }
@@ -418,6 +423,7 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD, CODIGO, AO_ERRO, AO_SUCESSO) {
 
             // Código errado (400): mostra na caixa do código
             if (AO_ERRO && XHR.status === 400) {
+                BOTOES.prop("disabled", false);
                 AO_ERRO(MENSAGEM);
                 return;
             }
@@ -432,6 +438,190 @@ function MUDAR_STATUS(PEDIDO, ACAO, CARD, CODIGO, AO_ERRO, AO_SUCESSO) {
             CARREGAR_PEDIDOS(true);
         }
     });
+}
+
+/* =========================================================
+   ABA MOVIMENTAÇÕES (extrato)
+   - api/vendedor/financeiro/listar_movimentacoes.php
+   Uma entrada é gravada sempre que um pedido é concluído.
+========================================================= */
+
+let CARREGANDO_MOV = false;
+
+function CARREGAR_MOVIMENTACOES(SILENCIOSO) {
+
+    if (CARREGANDO_MOV) {
+        return;
+    }
+
+    CARREGANDO_MOV = true;
+
+    if (!SILENCIOSO) {
+        $("#movimentacoes").empty().append(
+            $("<p>").addClass("loja-status").text("Carregando movimentações...")
+        );
+    }
+
+    $.ajax({
+        url: API("api/vendedor/financeiro/listar_movimentacoes.php"),
+        type: "POST",
+        data: { id_vendedor: USUARIO_ATUAL.id },
+        dataType: "json",
+
+        success: function (RESPOSTA) {
+
+            if (RESPOSTA.status !== "sucesso") {
+
+                $("#movimentacoes").text(RESPOSTA.mensagem || "Não foi possível carregar as movimentações.");
+
+                return;
+            }
+
+            const D = RESPOSTA.dados;
+
+            $("#m_hoje").text(FORMATAR_PRECO(D.totais.hoje));
+            $("#m_semana").text(FORMATAR_PRECO(D.totais.semana));
+            $("#m_mes").text(FORMATAR_PRECO(D.totais.mes));
+            $("#m_vendas_mes").text(D.totais.vendas_mes === 1 ? "1 venda" : D.totais.vendas_mes + " vendas");
+
+            RENDER_MOVIMENTACOES(D.movimentacoes || []);
+        },
+
+        error: function (XHR) {
+
+            if (!SILENCIOSO) {
+                $("#movimentacoes").text(
+                    XHR.responseJSON?.mensagem || "Erro ao conectar com o servidor."
+                );
+            }
+        },
+
+        complete: function () {
+            CARREGANDO_MOV = false;
+        }
+    });
+}
+
+/* "2026-11-28 14:05:00" -> "Hoje" / "Ontem" / "28/11/2026" */
+function NOME_DIA(TEXTO) {
+
+    const DIA = String(TEXTO || "").substring(0, 10);
+
+    function ISO(D) {
+        return D.getFullYear() + "-" +
+            String(D.getMonth() + 1).padStart(2, "0") + "-" +
+            String(D.getDate()).padStart(2, "0");
+    }
+
+    const HOJE = new Date();
+    const ONTEM = new Date(HOJE.getTime() - 24 * 60 * 60 * 1000);
+
+    if (DIA === ISO(HOJE)) {
+        return "Hoje";
+    }
+
+    if (DIA === ISO(ONTEM)) {
+        return "Ontem";
+    }
+
+    const P = DIA.split("-");
+
+    return P.length === 3 ? P[2] + "/" + P[1] + "/" + P[0] : DIA;
+}
+
+function RENDER_MOVIMENTACOES(LISTA) {
+
+    const CAIXA = $("#movimentacoes").empty();
+
+    if (!LISTA.length) {
+
+        CAIXA.append(
+            $("<div>").addClass("vazio").append(
+                $("<p>").text("Nenhuma movimentação ainda. Quando você concluir um pedido, o valor entra aqui.")
+            )
+        );
+
+        return;
+    }
+
+    let DIA_ATUAL = null;
+    let GRUPO = null;
+
+    LISTA.forEach(function (M) {
+
+        const DIA = NOME_DIA(M.data);
+
+        // Um bloco por dia
+        if (DIA !== DIA_ATUAL) {
+
+            DIA_ATUAL = DIA;
+            GRUPO = $("<div>").addClass("mov-grupo");
+
+            CAIXA.append($("<h3>").addClass("mov-dia").text(DIA), GRUPO);
+        }
+
+        const VALOR = Number(M.valor) || 0;
+        const ENTRADA = VALOR >= 0;
+        const HORA = String(M.data || "").substring(11, 16);
+
+        const DETALHES = [M.forma_pagamento, HORA].filter(Boolean).join(" · ");
+
+        GRUPO.append(
+            $("<div>").addClass("mov-item").append(
+                $("<span>").addClass("mov-icone " + (ENTRADA ? "entrada" : "saida")).text(ENTRADA ? "+" : "−"),
+                $("<div>").addClass("mov-textos").append(
+                    $("<strong>").text(M.descricao || (M.tipo === 2 ? "Estorno" : "Venda")),
+                    $("<small>").text(DETALHES)
+                ),
+                $("<strong>")
+                    .addClass("mov-valor " + (ENTRADA ? "entrada" : "saida"))
+                    .text((ENTRADA ? "+ " : "− ") + FORMATAR_PRECO(Math.abs(VALOR)))
+            )
+        );
+    });
+}
+
+/* ===================== ABAS ===================== */
+
+function TROCAR_ABA(ABA) {
+
+    ABA_ATUAL = ABA;
+    DIGITANDO_CODIGO = false;
+
+    $(".aba-vendas")
+        .removeClass("ativa")
+        .filter("[data-aba='" + ABA + "']")
+        .addClass("ativa");
+
+    $("#secaoPedidos").prop("hidden", ABA !== "pedidos");
+    $("#secaoMovimentacoes").prop("hidden", ABA !== "movimentacoes");
+
+    if (ABA === "movimentacoes") {
+        CARREGAR_MOVIMENTACOES(false);
+    } else {
+        CARREGAR_PEDIDOS(false);
+    }
+
+    window.scrollTo(0, 0);
+}
+
+$(".aba-vendas").on("click", function () {
+    TROCAR_ABA($(this).attr("data-aba"));
+});
+
+// "Vendido no mês" leva para o extrato
+$("#cardMes").on("click", function () {
+    TROCAR_ABA("movimentacoes");
+});
+
+/* Atualiza o que estiver na tela */
+function ATUALIZAR_ABA_ATUAL(SILENCIOSO) {
+
+    if (ABA_ATUAL === "movimentacoes") {
+        CARREGAR_MOVIMENTACOES(SILENCIOSO);
+    } else {
+        CARREGAR_PEDIDOS(SILENCIOSO);
+    }
 }
 
 /* ===================== FILTROS ===================== */
@@ -455,7 +645,7 @@ $(".filtro, .resumo-card[data-filtro]").on("click", function () {
 
 $("#btnAtualizar").on("click", function () {
     DIGITANDO_CODIGO = false;
-    CARREGAR_PEDIDOS(false);
+    ATUALIZAR_ABA_ATUAL(false);
 });
 
 /* ===================== INÍCIO ===================== */
@@ -488,7 +678,7 @@ function INICIAR_VENDAS() {
             TIMER_ATUALIZAR = setInterval(function () {
 
                 if (document.visibilityState === "visible" && !DIGITANDO_CODIGO) {
-                    CARREGAR_PEDIDOS(true);
+                    ATUALIZAR_ABA_ATUAL(true);
                 }
 
             }, SEGUNDOS_ATUALIZAR * 1000);
@@ -505,7 +695,7 @@ function INICIAR_VENDAS() {
 document.addEventListener("visibilitychange", function () {
 
     if (document.visibilityState === "visible" && USUARIO_ATUAL && !DIGITANDO_CODIGO) {
-        CARREGAR_PEDIDOS(true);
+        ATUALIZAR_ABA_ATUAL(true);
     }
 });
 

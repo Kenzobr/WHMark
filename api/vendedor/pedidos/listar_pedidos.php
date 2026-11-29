@@ -103,13 +103,14 @@ if ($apenasContagem) {
     ]);
 }
 
-// Vendido no mês: pedidos concluídos desde o dia 1 deste mês
+// Vendido no mês: o que entrou em movimentacoes desde o dia 1 deste mês
+// (a entrada é gravada quando o pedido é concluído)
 $inicioMes = date('Y-m-01 00:00:00');
 
-$sqlMes = "SELECT COUNT(*) AS qtd, COALESCE(SUM(total), 0) AS total
-           FROM pedidos
+$sqlMes = "SELECT COALESCE(SUM(CASE WHEN tipo = 1 THEN 1 ELSE 0 END), 0) AS qtd,
+                  COALESCE(SUM(valor), 0) AS total
+           FROM movimentacoes
            WHERE id_loja = $idLoja
-           AND status = " . PEDIDO_CONCLUIDO . "
            AND data_cadastro >= '$inicioMes'";
 
 $resMes = mysqli_query($conn, $sqlMes);

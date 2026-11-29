@@ -121,8 +121,7 @@ resposta(
     'sucesso',
     'DEU BOA',
     [
-            'html' => $html_lojas,
-            'nome' => $nome_user
+            'html' => $html_lojas
     ]
 );
 
