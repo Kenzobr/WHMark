@@ -1,0 +1,54 @@
+/* =========================================================
+   AJUSTES DE APP (Cordova / celular) - todas as páginas
+   Carregar no <head> de cada página, depois dos outros CSS.
+========================================================= */
+
+/* Tira o quadrado azul que o Android pinta ao tocar em links/botões */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Tira o contorno de foco no toque/clique,
+   mas mantém para quem navega pelo teclado (Tab) */
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* Botões, links do footer e cards clicáveis:
+   - não selecionam texto ao segurar o dedo
+   - sem atraso de toque duplo (zoom) */
+button,
+a,
+.menu-item,
+.bottom-menu,
+.product-card,
+.business-card,
+.category-card,
+.produto-item,
+[onclick] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+}
+
+/* Campos de texto continuam selecionáveis normalmente */
+input,
+textarea,
+select {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* Imagens: sem o menu "salvar imagem" ao segurar e sem arrastar */
+img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+/* Ícones SVG do footer (cliente e vendedor) */
+.menu-icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+}

@@ -1,0 +1,413 @@
+/* =========================================================
+   HOME DO CLIENTE (cara de app) - index_user.html
+   Carregar DEPOIS de css/style.css.
+   Tudo dentro de .home-cliente para não mexer nas outras páginas.
+========================================================= */
+
+.home-cliente {
+    --cor-fundo: #f3f3f5;
+    --cor-card: #ffffff;
+    --cor-texto: #141414;
+    --cor-suave: #6f6f78;
+    --cor-escura: #141414;
+    --raio: 18px;
+    --sombra: 0 4px 18px rgba(0, 0, 0, 0.06);
+
+    padding: 0;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.home-cliente [hidden] {
+    display: none !important;
+}
+
+
+/* =========================
+   TOPO
+========================= */
+
+.home-cliente .app-topo {
+    padding: calc(22px + env(safe-area-inset-top)) 20px 26px;
+    border-radius: 0 0 28px 28px;
+    background: linear-gradient(160deg, #1d1d1f 0%, #000 100%);
+    color: #fff;
+}
+
+.home-cliente .topo-linha {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    max-width: 1100px;
+    margin: 0 auto 18px;
+}
+
+.home-cliente .saudacao {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    opacity: 0.75;
+}
+
+.home-cliente .topo-textos h1 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+}
+
+.home-cliente .topo-avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 44px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.home-cliente .topo-avatar:active {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* BUSCA */
+
+.home-cliente .busca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 1100px;
+    height: 50px;
+    margin: 0 auto;
+    padding: 0 16px;
+    border-radius: 14px;
+    background-color: #fff;
+    color: var(--cor-suave);
+    cursor: text;
+}
+
+.home-cliente .busca svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.home-cliente .busca input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: none;
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+}
+
+.home-cliente .busca input::placeholder {
+    color: #9a9aa3;
+}
+
+
+/* =========================
+   CONTEÚDO
+========================= */
+
+.home-cliente .home-app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 0 calc(100px + env(safe-area-inset-bottom));
+    text-align: left;
+}
+
+/* CHIPS DE CATEGORIA */
+
+.home-cliente .chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.home-cliente .chips::-webkit-scrollbar {
+    display: none;
+}
+
+.home-cliente .chip {
+    flex-shrink: 0;
+    width: auto;
+    height: 38px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid #e2e2e7;
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.home-cliente .chip:hover {
+    background-color: #fff;
+}
+
+.home-cliente .chip:active {
+    transform: scale(0.96);
+}
+
+.home-cliente .chip.ativo,
+.home-cliente .chip.ativo:hover {
+    border-color: var(--cor-escura);
+    background-color: var(--cor-escura);
+    color: #fff;
+}
+
+/* TÍTULO DA SEÇÃO */
+
+.home-cliente .secao-titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 22px 20px 12px;
+}
+
+.home-cliente .secao-titulo h2 {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.home-cliente .secao-titulo span {
+    font-size: 13px;
+    color: var(--cor-suave);
+}
+
+
+/* =========================
+   CARDS DAS LOJAS
+========================= */
+
+.home-cliente .business-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 20px;
+    text-align: left;
+}
+
+.home-cliente .business-card {
+    position: relative;
+    overflow: hidden;
+    border: none;
+    border-radius: var(--raio);
+    background-color: var(--cor-card);
+    box-shadow: var(--sombra);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.home-cliente .business-card:hover {
+    transform: none;
+    border-color: transparent;
+}
+
+/* Toque no card: "afunda" um pouco */
+.home-cliente .business-card:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.home-cliente .business-image {
+    display: block;
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    background-color: #e9e9ee;
+}
+
+/* Logo quebrada: inicial da loja */
+.home-cliente .business-image.sem-foto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    font-weight: 800;
+    color: #b9b9c2;
+}
+
+.home-cliente .business-info {
+    padding: 14px 16px 16px;
+}
+
+.home-cliente .business-top {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.home-cliente .business-top h3 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Categoria em selo por cima da foto */
+.home-cliente .category {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.94);
+    color: var(--cor-texto);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.home-cliente .business-hours,
+.home-cliente .business-price {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 12px 0 0;
+    font-size: 13px;
+    color: var(--cor-suave);
+}
+
+.home-cliente .business-rating {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* VAZIO */
+
+.home-cliente .lojas-vazio {
+    margin: 10px 20px 0;
+    padding: 40px 20px;
+    border-radius: var(--raio);
+    background-color: #fff;
+    text-align: center;
+    color: var(--cor-suave);
+}
+
+.home-cliente .lojas-vazio span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 34px;
+}
+
+
+/* =========================
+   FOOTER (só nesta página)
+========================= */
+
+.home-cliente .bottom-menu {
+    height: calc(68px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: none;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.07);
+}
+
+.home-cliente .menu-item {
+    color: #9a9aa3;
+}
+
+.home-cliente .menu-item.active {
+    color: var(--cor-escura);
+}
+
+
+/* =========================
+   TELAS MAIORES
+========================= */
+
+@media (min-width: 560px) {
+
+    .home-cliente .business-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (min-width: 900px) {
+
+    .home-cliente .business-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .home-cliente .topo-textos h1 {
+        font-size: 30px;
+    }
+
+}
+
+@media (min-width: 1200px) {
+
+    .home-cliente .business-list {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+}
+
+
+/* =========================
+   CELULAR (desfaz o style.css antigo, que centralizava tudo)
+========================= */
+
+@media (max-width: 480px) {
+
+    .home-cliente .business-list {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        text-align: left;
+    }
+
+    .home-cliente .business-image {
+        height: 170px;
+    }
+
+    .home-cliente .business-info {
+        padding: 14px 16px 16px;
+    }
+
+    .home-cliente .business-top {
+        display: block;
+    }
+
+    .home-cliente .business-top h3 {
+        font-size: 18px;
+    }
+
+    .home-cliente .category,
+    .home-cliente .business-rating {
+        font-size: 12px;
+    }
+
+    .home-cliente .business-hours,
+    .home-cliente .business-price {
+        font-size: 13px;
+    }
+
+}
