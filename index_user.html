@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
- 
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>WHMARK</title>
-  
+
     <link rel="stylesheet" href="css/style.css">
-    
+    <link rel="stylesheet" href="css/home_cliente.css">
+
     <!-- Ajustes de app (Cordova): sem quadrado azul ao tocar etc. -->
     <link rel="stylesheet" href="css/app.css">
 
@@ -16,45 +17,70 @@
     <script src="js/carregando.js"></script>
 </head>
 
-<body>
+<body class="home-cliente">
 
-    <!-- HEADER -->
+    <!-- ===================== TOPO ===================== -->
 
-    <header class="top-header">
+    <header class="app-topo">
 
-        <div class="header-content" style="justify-content: left;">
+        <div class="topo-linha">
 
-            <h1>WHMARK</h1> 
-            <h1 id="nome_usuario"></h1>
+            <div class="topo-textos">
+                <small class="saudacao" id="saudacao">Olá! 👋</small>
+                <h1>O que você procura hoje?</h1>
+            </div>
+
+            <a href="perfil_usuario.html" class="topo-avatar" id="avatar_usuario" aria-label="Meu perfil">?</a>
 
         </div>
+
+        <label class="busca" for="busca_lojas">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+            </svg>
+
+            <input
+                type="search"
+                id="busca_lojas"
+                placeholder="Buscar lojas, comidas, serviços..."
+                autocomplete="off"
+                enterkeyhint="search"
+            >
+
+        </label>
 
     </header>
 
 
-    <!-- CONTEÚDO -->
+    <!-- ===================== CONTEÚDO ===================== -->
 
-    <main class="home-container">
+    <main class="home-app">
 
-        <div class="home-title" id="pesquisas">
+        <!-- Categorias (data-categoria = valor salvo na loja) -->
+        <div class="chips" id="chips_categorias" role="tablist">
+            <button type="button" class="chip ativo" data-categoria="">Todas</button>
+            <button type="button" class="chip" data-categoria="roupas">👕 Roupas</button>
+            <button type="button" class="chip" data-categoria="comidas">🍔 Comidas</button>
+            <button type="button" class="chip" data-categoria="servicos">✂️ Serviços</button>
+            <button type="button" class="chip" data-categoria="outros">🛍️ Outros</button>
+        </div>
 
-            <h2>Encontre o que você procura</h2>
-
-            <p>
-                Descubra negócios, serviços e lugares perto de você.
-            </p>
-            <input type="text" id="">
-            <select name="categorias" class="select2" id="categoria"></select>
-
+        <div class="secao-titulo">
+            <h2>Lojas perto de você</h2>
+            <span id="contador_lojas"></span>
         </div>
 
 
-        <!-- LISTAGEM DOS NEGÓCIOS -->
+        <!-- LISTAGEM DOS NEGÓCIOS (cards vêm do api/cliente/lojas/index_user.php) -->
 
-        <section class="business-list" id="lista_lojas">
+        <section class="business-list" id="lista_lojas"></section>
 
-
-        </section>
+        <div class="lojas-vazio" id="lojas_vazio" hidden>
+            <span>🔍</span>
+            <p id="lojas_vazio_texto">Nenhuma loja encontrada.</p>
+        </div>
 
     </main>
 
@@ -67,7 +93,7 @@
     <script src="js/footer.js"></script>
 
     <script src="js/get_user.js"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js "></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="requisicoes/index_user.js"></script>
     <script src="requisicoes/api.js"></script>
 
@@ -75,8 +101,9 @@
     <script>
     document.addEventListener("DOMContentLoaded", function () {
 
+        PREPARAR_HOME();
         CARREGAR_USER();
-    
+
     });
     </script>
 </body>
