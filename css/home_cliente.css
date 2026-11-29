@@ -324,8 +324,6 @@
 ========================= */
 
 .home-cliente .bottom-menu {
-    height: calc(68px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
     border-top: none;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.07);
 }

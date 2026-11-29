@@ -84,7 +84,7 @@ function BUSCAR_CONTAGEM_GERAL() {
     } catch (ERRO) { }
 }
 
-fetch("footer.html")
+fetch("footer.html", { cache: "no-cache" })
     .then(response => {
 
         if (!response.ok) {
