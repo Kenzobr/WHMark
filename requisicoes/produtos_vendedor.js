@@ -214,6 +214,7 @@ function FECHAR_MODAL() {
     $("#id_vendedor").val(USUARIO_ATUAL.id);
     $("#id_categoria").val(null).trigger("change");
     IMAGEM_ATUAL = "";
+    IMAGEM_PRONTA = null;
     $("#imagemPreview").hide().attr("src", "");
     $("#carregar").empty();
 
@@ -246,9 +247,61 @@ $(document).on("keydown", function (EVENTO) {
 
 /* ===================== IMAGEM ===================== */
 
+/* Foto de celular costuma ter 3-8 MB e passa do limite de 2 MB.
+   Aqui a imagem é reduzida (no máximo 1280px, JPEG) antes de enviar,
+   e fica com uns 100-300 KB. */
+let IMAGEM_PRONTA = null;   // Blob reduzido que vai no envio
+
+function REDUZIR_IMAGEM(ARQUIVO, PRONTO, ERRO) {
+
+    const URL_TEMP = URL.createObjectURL(ARQUIVO);
+    const IMG = new Image();
+
+    IMG.onload = function () {
+
+        const MAXIMO = 1280;
+        const ESCALA = Math.min(1, MAXIMO / Math.max(IMG.naturalWidth, IMG.naturalHeight));
+        const LARGURA = Math.round(IMG.naturalWidth * ESCALA);
+        const ALTURA = Math.round(IMG.naturalHeight * ESCALA);
+
+        const CANVAS = document.createElement("canvas");
+        CANVAS.width = LARGURA;
+        CANVAS.height = ALTURA;
+
+        const CTX = CANVAS.getContext("2d");
+        CTX.fillStyle = "#ffffff";   // PNG transparente fica com fundo branco
+        CTX.fillRect(0, 0, LARGURA, ALTURA);
+        CTX.drawImage(IMG, 0, 0, LARGURA, ALTURA);
+
+        URL.revokeObjectURL(URL_TEMP);
+
+        CANVAS.toBlob(function (BLOB) {
+
+            if (BLOB) {
+                PRONTO(BLOB);
+            } else {
+                ERRO();
+            }
+
+        }, "image/jpeg", 0.82);
+    };
+
+    IMG.onerror = function () {
+
+        URL.revokeObjectURL(URL_TEMP);
+
+        ERRO();
+    };
+
+    IMG.src = URL_TEMP;
+}
+
 $("#imagem").on("change", function () {
 
-    const ARQUIVO = this.files[0];
+    const CAMPO = this;
+    const ARQUIVO = CAMPO.files[0];
+
+    IMAGEM_PRONTA = null;
 
     if (!ARQUIVO) {
 
@@ -258,32 +311,46 @@ $("#imagem").on("change", function () {
         return;
     }
 
-    if (ARQUIVO.size > 2 * 1024 * 1024) {
+    $("#carregar").text("Preparando imagem...");
 
-        $("#carregar").text("A imagem deve ter no máximo 2 MB.");
+    REDUZIR_IMAGEM(
+        ARQUIVO,
+        function (BLOB) {
 
-        this.value = "";
+            IMAGEM_PRONTA = BLOB;
 
-        VOLTAR_PREVIA();
+            $("#carregar").empty();
+            $("#imagemPreview").attr("src", URL.createObjectURL(BLOB)).show();
 
-        return;
-    }
+        },
+        function () {
 
-    $("#carregar").empty();
+            $("#carregar").text("Não foi possível ler essa imagem. Use JPG, PNG ou WEBP.");
 
-    const LEITOR = new FileReader();
+            CAMPO.value = "";
 
-    LEITOR.onload = function (E) {
+            VOLTAR_PREVIA();
 
-        $("#imagemPreview").attr("src", E.target.result).show();
-
-    };
-
-    LEITOR.readAsDataURL(ARQUIVO);
+        }
+    );
 
 });
 
 /* ===================== ENVIO ===================== */
+
+/* Os campos do formulário + a imagem já reduzida */
+function MONTAR_DADOS(FORM) {
+
+    const DADOS = new FormData(FORM[0]);
+
+    DADOS.delete("imagem");
+
+    if (IMAGEM_PRONTA) {
+        DADOS.append("imagem", IMAGEM_PRONTA, "produto.jpg");
+    }
+
+    return DADOS;
+}
 
 function POST_PRODUTO() {
 
@@ -297,7 +364,7 @@ function POST_PRODUTO() {
                 : "api/vendedor/produtos/criar_produto.php"
         ),
         type: "POST",
-        data: new FormData(FORM[0]),
+        data: MONTAR_DADOS(FORM),
         processData: false,
         contentType: false,
         dataType: "json",
@@ -334,9 +401,13 @@ function POST_PRODUTO() {
 
             const RESPOSTA = XHR.responseJSON;
 
+            // Mostra o código para facilitar achar o problema
+            // (0 = não chegou no servidor; 200/500 = o PHP respondeu algo que não é JSON)
+            console.log("Erro ao salvar produto:", XHR.status, XHR.responseText);
+
             CARREGAR.text(
                 RESPOSTA?.mensagem ||
-                "Erro ao conectar com o servidor."
+                "Erro ao conectar com o servidor (código " + XHR.status + ")."
             );
 
         },
@@ -363,9 +434,21 @@ $("#form_produto").on("submit", function (EVENTO) {
     }
 
     // Imagem é obrigatória só para produto novo
-    if (!EDITANDO() && !$("#imagem")[0].files.length) {
+    if (!EDITANDO() && !IMAGEM_PRONTA) {
 
-        $("#carregar").text("Envie a imagem do produto.");
+        $("#carregar").text(
+            $("#imagem")[0].files.length
+                ? "Aguarde a imagem terminar de carregar."
+                : "Envie a imagem do produto."
+        );
+
+        return;
+    }
+
+    // Escolheu imagem nova mas ela ainda está sendo preparada
+    if ($("#imagem")[0].files.length && !IMAGEM_PRONTA) {
+
+        $("#carregar").text("Aguarde a imagem terminar de carregar.");
 
         return;
     }
