@@ -1,4 +1,4 @@
-const URL_BASE = "https://john-fonts-cemetery-mysterious.trycloudflare.com/";
+const URL_BASE = "https://educators-leaves-workshop-insert.trycloudflare.com/";
 
 function API(ROTA) {
     return URL_BASE + ROTA.replace(/^\/+/, "");
