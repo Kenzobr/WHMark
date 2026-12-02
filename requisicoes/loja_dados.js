@@ -1,17 +1,17 @@
 
 function CARREGAR_LOJA() {
-    const USUARIO = GET_USUARIO();
+    // const USUARIO = GET_USUARIO();
     const params = new URLSearchParams(window.location.search);
     // index_user manda ?id= e o footer da loja manda ?id_l=
     const idLoja = params.get('id') || params.get('id_l');
-    const id_user = USUARIO.id;
+    // const id_user = USUARIO.id;
 
 
     $.ajax({
         url: API("api/cliente/lojas/loja_dados.php"),
         type: "POST",
         data: { 
-            id_user: id_user,
+            // id_user: id_user,
             id_loja: idLoja
          },  
         dataType: "json",

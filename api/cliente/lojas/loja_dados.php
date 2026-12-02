@@ -26,33 +26,33 @@ function cor($valor, $padrao)
     return preg_match('/^#[0-9a-fA-F]{6}$/', (string) $valor) ? $valor : $padrao;
 }
 
-$id_user = (int) ($_POST['id_user'] ?? 0);
+// $id_user = (int) ($_POST['id_user'] ?? 0);
 $id_loja = (int) ($_POST['id_loja'] ?? 0);
 
 
-if ($id_user <= 0) {
-    resposta(400, 'erro', 'User inválido.');
-}
+// if ($id_user <= 0) {
+//     resposta(400, 'erro', 'User inválido.');
+// }
 
 if ($id_loja <= 0) {
     resposta(400, 'erro', 'Loja inválida.');
 }
 
-$sql_user = "SELECT id, nome FROM usuarios WHERE id = $id_user LIMIT 1";
+// $sql_user = "SELECT id, nome FROM usuarios WHERE id = $id_user LIMIT 1";
 
-$res_user = mysqli_query($conn, $sql_user);
+// $res_user = mysqli_query($conn, $sql_user);
 
-if (!$res_user) {
-    error_log("Erro SQL usuário: " . mysqli_error($conn));
-    resposta(500, 'erro', 'Erro ao consultar o usuário.');
-}
+// if (!$res_user) {
+//     error_log("Erro SQL usuário: " . mysqli_error($conn));
+//     resposta(500, 'erro', 'Erro ao consultar o usuário.');
+// }
 
-if (mysqli_num_rows($res_user) === 0) {
-    resposta(404, 'erro', 'Usuário não encontrado.');
-}
+// if (mysqli_num_rows($res_user) === 0) {
+//     resposta(404, 'erro', 'Usuário não encontrado.');
+// }
 
-$res_usuario = mysqli_fetch_assoc($res_user);
-$nome_user = $res_usuario['nome'];
+// $res_usuario = mysqli_fetch_assoc($res_user);
+// $nome_user = $res_usuario['nome'];
 
 // try {
 //     $id_loja_des = descriptografar($id_loja);
