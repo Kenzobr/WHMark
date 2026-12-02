@@ -73,7 +73,7 @@ $sql_produtos = "SELECT p.id, p.id_categoria, p.nome, p.valor, p.descricao,
                         p.especificacao, p.imagem, p.duracao, c.nome AS categoria
                  FROM produtos p
                  LEFT JOIN categorias_produtos c ON c.id = p.id_categoria
-                 WHERE p.id_loja = $id_loja
+                 WHERE p.id_loja = $id_loja and p.ativo = 1
                  ORDER BY p.id DESC";
 
 $res_produtos = mysqli_query($conn, $sql_produtos);

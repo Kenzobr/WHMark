@@ -16,7 +16,7 @@ $DB_PASS = '';
 $DB_NAME = 'whmark';
 
 mysqli_report(MYSQLI_REPORT_OFF);
-
+date_default_timezone_set('America/Sao_Paulo');
 $conn = mysqli_connect($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
 
 if (!$conn) {

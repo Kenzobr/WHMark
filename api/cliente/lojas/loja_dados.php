@@ -124,7 +124,7 @@ while ($loja = mysqli_fetch_assoc($query_lojas)) {
                     from produtos p
                     left join categorias_produtos c on c.id = p.id_categoria
 
-                    where p.id_loja = $id_loja
+                    where p.id_loja = $id_loja and p.ativo = 1
                     order by p.id desc
 
                         ";

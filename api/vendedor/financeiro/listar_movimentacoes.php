@@ -98,6 +98,7 @@ while ($m = mysqli_fetch_assoc($resLista)) {
         'valor'           => $m['valor'],
         'descricao'       => $m['descricao'] ?? '',
         'forma_pagamento' => $m['forma_pagamento'] ?? '',
+        'data_doback' => $inicioHoje,
         'data'            => $m['data_cadastro']
     ];
 }
